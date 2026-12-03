@@ -1,0 +1,2482 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PROJECT 100 — Elite Coaching</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800;900&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif']
+          },
+          colors: {
+            obsidian: '#080A0F',
+            surface: '#111520',
+            surfaceLight: '#171C2B',
+            limeBrand: '#A3E635',
+            cyanBrand: '#22D3EE',
+            amberBrand: '#F59E0B',
+            violetBrand: '#A78BFA',
+            roseBrand: '#FB7185'
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Chart.js, Lucide Icons, Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    body {
+      background-color: #080A0F;
+      color: #F8FAFC;
+      font-family: 'Inter', system-ui, sans-serif;
+      overscroll-behavior-y: none;
+      background-image:
+        radial-gradient(circle at 15% 0%, rgba(34, 211, 238, 0.08), transparent 38%),
+        radial-gradient(circle at 85% 10%, rgba(163, 230, 53, 0.06), transparent 36%);
+      background-attachment: fixed;
+    }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .glass-card {
+      background: rgba(17, 21, 32, 0.86);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .glass-nav {
+      background: rgba(8, 10, 15, 0.92);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .tab-view { display: none; animation: fadeSlide 0.18s ease-out; }
+    .tab-view.active { display: block; }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .ring-circle {
+      transition: stroke-dashoffset 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+    }
+    .accordion-body {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.22s ease-out;
+    }
+    .accordion-body.open { grid-template-rows: 1fr; }
+    .accordion-inner { overflow: hidden; }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  </style>
+</head>
+<body class="min-h-screen pb-24 selection:bg-cyan-400/30">
+
+  <!-- App Shell Frame (Full-bleed mobile, sleek phone frame on desktop) -->
+  <div class="max-w-md mx-auto min-h-screen relative sm:border-x sm:border-white/[0.06] sm:shadow-2xl">
+
+    <!-- ==================== PERSISTENT TOP HEADER ==================== -->
+    <header class="sticky top-0 z-30 glass-nav border-b border-white/[0.08] px-4 py-3">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-limeBrand via-cyanBrand to-violetBrand flex items-center justify-center font-display font-black text-obsidian text-xs shadow-lg shadow-cyan-500/20">
+            100
+          </div>
+          <div>
+            <h1 class="font-display text-sm font-black tracking-tight text-white leading-none">PROJECT 100</h1>
+            <p id="header-subtitle" class="text-[10px] text-slate-400 font-medium mt-0.5">Lean Bulk • Oct 2027</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <!-- Quick Gemini Sync Icon -->
+          <button onclick="openSyncQuickJump()" title="Gemini Sync" class="p-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] text-cyan-300 transition active:scale-95">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+          </button>
+
+          <!-- Top-Right Multi-Profile Switcher Pill -->
+          <button onclick="openProfilesModal()" id="header-profile-pill" class="flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.1] transition active:scale-95">
+            <span id="header-avatar" class="w-6 h-6 rounded-full bg-cyan-500/20 text-cyan-300 flex items-center justify-center text-xs font-black">🔥</span>
+            <span id="header-profile-label" class="text-xs font-bold text-white whitespace-nowrap">Aidan · Lv.2</span>
+            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main class="px-4 pt-4 space-y-4">
+
+      <!-- ==================== TAB 1: TODAY ==================== -->
+      <section id="tab-today" class="tab-view active space-y-4">
+        <!-- Gamified Streak, Freeze Shield & XP Bar -->
+        <div class="glass-card rounded-2xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <div class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-extrabold tabular">
+                <span>🔥</span>
+                <span id="today-streak-val">5</span>
+                <span class="text-[10px] font-semibold">Day Streak</span>
+              </div>
+              <div id="today-shield-badge" class="flex items-center gap-1 px-2 py-1 rounded-full bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 text-[10px] font-bold">
+                <span>🛡️</span>
+                <span>Freeze Ready</span>
+              </div>
+            </div>
+            <span id="today-rank-badge" class="text-[11px] font-extrabold text-violet-300 bg-violet-500/15 border border-violet-500/30 px-2.5 py-1 rounded-full">
+              Lv.2 Grinder
+            </span>
+          </div>
+          <div class="space-y-1">
+            <div class="flex justify-between text-[10px] font-semibold text-slate-400 tabular">
+              <span id="today-xp-text">340 XP</span>
+              <span id="today-xp-next">Next level: 500 XP</span>
+            </div>
+            <div class="w-full h-2 bg-obsidian rounded-full overflow-hidden border border-white/[0.06]">
+              <div id="today-xp-bar" class="h-full bg-gradient-to-r from-violet-500 via-cyan-400 to-lime-400 rounded-full transition-all duration-500" style="width: 68%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3 Apple-Fitness-Style Daily Activity Rings -->
+        <div class="glass-card rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400">Daily Activity Rings</p>
+              <h2 class="font-display text-base font-extrabold text-white">Close All 3 for +150 XP</h2>
+            </div>
+            <button onclick="switchTab('calendar')" class="text-xs font-bold text-cyan-400 hover:text-cyan-300">Checklist →</button>
+          </div>
+
+          <div class="flex items-center gap-4">
+            <!-- Concentric SVG Rings -->
+            <div class="relative w-32 h-32 shrink-0 flex items-center justify-center">
+              <svg class="w-32 h-32" viewBox="0 0 120 120">
+                <!-- Outer Ring: Workouts (Cyan) r=50, C=314.16 -->
+                <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(34,211,238,0.14)" stroke-width="9" />
+                <circle id="ring-workout" class="ring-circle" cx="60" cy="60" r="50" fill="none" stroke="#22D3EE" stroke-width="9" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16" />
+                <!-- Middle Ring: Fuel (Amber) r=38, C=238.76 -->
+                <circle cx="60" cy="60" r="38" fill="none" stroke="rgba(245,158,11,0.14)" stroke-width="9" />
+                <circle id="ring-fuel" class="ring-circle" cx="60" cy="60" r="38" fill="none" stroke="#F59E0B" stroke-width="9" stroke-linecap="round" stroke-dasharray="238.76" stroke-dashoffset="238.76" />
+                <!-- Inner Ring: Habits (Lime) r=26, C=163.36 -->
+                <circle cx="60" cy="60" r="26" fill="none" stroke="rgba(163,230,53,0.14)" stroke-width="9" />
+                <circle id="ring-habit" class="ring-circle" cx="60" cy="60" r="26" fill="none" stroke="#A3E635" stroke-width="9" stroke-linecap="round" stroke-dasharray="163.36" stroke-dashoffset="163.36" />
+              </svg>
+              <div class="absolute text-center">
+                <span id="ring-total-pct" class="font-display text-sm font-black text-white tabular">0%</span>
+              </div>
+            </div>
+
+            <!-- Ring Legends -->
+            <div class="flex-1 space-y-2.5 text-xs">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-cyanBrand"></span>
+                  <span class="font-semibold text-slate-300">Workouts</span>
+                </div>
+                <span id="ring-workout-txt" class="font-extrabold text-cyanBrand tabular">0%</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-amberBrand"></span>
+                  <span class="font-semibold text-slate-300">Fuel / Meals</span>
+                </div>
+                <span id="ring-fuel-txt" class="font-extrabold text-amberBrand tabular">0%</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-limeBrand"></span>
+                  <span class="font-semibold text-slate-300">Habits</span>
+                </div>
+                <span id="ring-habit-txt" class="font-extrabold text-limeBrand tabular">0%</span>
+              </div>
+            </div>
+          </div>
+
+          <div id="perfect-day-banner" class="hidden rounded-xl bg-gradient-to-r from-lime-500/20 via-cyan-500/20 to-violet-500/20 border border-lime-400/40 px-3 py-2 text-center text-xs font-extrabold text-lime-300">
+            🏆 PERFECT DAY! All 3 Rings Closed (+150 XP Earned)
+          </div>
+        </div>
+
+        <!-- Goal Progress Hero Card -->
+        <div class="glass-card rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-start justify-between">
+            <div>
+              <p id="goal-card-kicker" class="text-[10px] font-bold uppercase tracking-widest text-limeBrand">Target Goal</p>
+              <div class="flex items-baseline gap-2 mt-0.5 tabular">
+                <span id="today-current-weight" class="font-display text-3xl font-black text-white">85.0</span>
+                <span class="text-xs font-bold text-slate-400">kg</span>
+                <span id="today-target-pill" class="text-[11px] font-bold text-cyan-300 bg-cyan-500/10 border border-cyan-500/25 px-2 py-0.5 rounded-full">→ 100.0 kg</span>
+              </div>
+            </div>
+            <button onclick="openQuickWeightModal()" class="px-3 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.1] text-xs font-bold text-white transition active:scale-95">
+              + Weigh In
+            </button>
+          </div>
+          <div class="w-full h-2 bg-obsidian rounded-full overflow-hidden border border-white/[0.06]">
+            <div id="today-goal-bar" class="h-full bg-gradient-to-r from-limeBrand to-cyanBrand rounded-full transition-all duration-500" style="width: 10%"></div>
+          </div>
+          <div class="flex justify-between text-[11px] text-slate-400 font-medium tabular">
+            <span id="today-start-lbl">Start: 85.0 kg</span>
+            <span id="today-rem-lbl" class="text-limeBrand font-bold">15.0 kg to go</span>
+          </div>
+        </div>
+
+        <!-- Today's Scheduled Workout Card -->
+        <div id="today-workout-card" class="glass-card rounded-2xl p-4 space-y-3">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Today's Quick Fuel & Habits Row -->
+        <div class="grid grid-cols-2 gap-3">
+          <div onclick="switchTab('fuel')" class="glass-card rounded-2xl p-3.5 cursor-pointer hover:border-amber-400/40 transition active:scale-95 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-amberBrand">Fuel Today</span>
+              <i data-lucide="flame" class="w-4 h-4 text-amberBrand"></i>
+            </div>
+            <p class="font-display text-lg font-black text-white tabular"><span id="today-quick-kcal">0</span> <span class="text-xs font-medium text-slate-400">kcal</span></p>
+            <p id="today-quick-pro" class="text-[11px] text-slate-400 tabular">0 / 210g protein</p>
+          </div>
+          <div onclick="switchTab('progress')" class="glass-card rounded-2xl p-3.5 cursor-pointer hover:border-lime-400/40 transition active:scale-95 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-limeBrand">Weed Cutback</span>
+              <i data-lucide="shield-check" class="w-4 h-4 text-limeBrand"></i>
+            </div>
+            <p id="today-quick-weed" class="font-display text-lg font-black text-white">Smoke-Free</p>
+            <p id="today-quick-streak" class="text-[11px] text-slate-400 tabular">Streak: 0 days</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: CALENDAR & DAILY CHECKLISTS ==================== -->
+      <section id="tab-calendar" class="tab-view space-y-4">
+        <!-- Month Header Controls -->
+        <div class="glass-card rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <button onclick="changeCalendarMonth(-1)" class="p-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] text-slate-300 active:scale-95">
+              <i data-lucide="chevron-left" class="w-4 h-4"></i>
+            </button>
+            <div class="text-center">
+              <h2 id="cal-month-title" class="font-display text-base font-black text-white">December 2026</h2>
+              <button onclick="jumpCalendarToToday()" class="text-[11px] font-bold text-cyanBrand hover:underline">Jump to Today</button>
+            </div>
+            <button onclick="changeCalendarMonth(1)" class="p-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] text-slate-300 active:scale-95">
+              <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <!-- Weekday Headers -->
+          <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold uppercase text-slate-500">
+            <div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div><div>Sun</div>
+          </div>
+
+          <!-- Month Grid -->
+          <div id="cal-month-grid" class="grid grid-cols-7 gap-1.5">
+            <!-- Populated dynamically -->
+          </div>
+
+          <!-- Legend -->
+          <div class="flex flex-wrap items-center justify-center gap-3 pt-1 text-[10px] font-semibold text-slate-400">
+            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-cyanBrand"></span>Push</span>
+            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-violetBrand"></span>Pull</span>
+            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-limeBrand"></span>Legs</span>
+            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-slate-500"></span>Rest</span>
+            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amberBrand"></span>Unavailable</span>
+          </div>
+        </div>
+
+        <!-- Daily Command Center for Selected Date -->
+        <div id="cal-daily-command" class="space-y-3">
+          <!-- Populated dynamically -->
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: WORKOUTS ==================== -->
+      <section id="tab-workouts" class="tab-view space-y-4">
+        <div id="workout-hero-container"></div>
+        <div id="workout-prehab-container"></div>
+        <div id="workout-exercises-container" class="space-y-2.5"></div>
+        <div id="workout-finish-container"></div>
+      </section>
+
+      <!-- ==================== TAB 4: FUEL (NUTRITION & SHOPPING + SYNC) ==================== -->
+      <section id="tab-fuel" class="tab-view space-y-4">
+        <!-- Sub-tab Switcher -->
+        <div class="grid grid-cols-3 gap-1.5 glass-card p-1.5 rounded-2xl">
+          <button id="fuel-btn-meals" onclick="switchFuelSubtab('meals')" class="py-2 rounded-xl text-xs font-extrabold transition bg-amberBrand text-obsidian">Meals</button>
+          <button id="fuel-btn-shop" onclick="switchFuelSubtab('shop')" class="py-2 rounded-xl text-xs font-extrabold transition text-slate-400 hover:text-white">Shopping</button>
+          <button id="fuel-btn-sync" onclick="switchFuelSubtab('sync')" class="py-2 rounded-xl text-xs font-extrabold transition text-slate-400 hover:text-white">✨ Sync</button>
+        </div>
+
+        <div id="fuel-meals-view" class="space-y-3"></div>
+        <div id="fuel-shop-view" class="hidden space-y-3"></div>
+        <div id="fuel-sync-view" class="hidden space-y-3"></div>
+      </section>
+
+      <!-- ==================== TAB 5: PROGRESS & HABITS ==================== -->
+      <section id="tab-progress" class="tab-view space-y-4">
+        <!-- Body Weight Chart -->
+        <div class="glass-card rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-[10px] font-bold uppercase tracking-widest text-limeBrand">Body Weight Trajectory</p>
+              <h2 id="prog-weight-title" class="font-display text-base font-black text-white">85.0 kg → 100.0 kg</h2>
+            </div>
+            <button onclick="openQuickWeightModal()" class="px-3 py-1.5 rounded-xl bg-limeBrand text-obsidian font-extrabold text-xs active:scale-95 transition">
+              + Log Weight
+            </button>
+          </div>
+          <div class="h-48 w-full">
+            <canvas id="prog-bw-chart"></canvas>
+          </div>
+        </div>
+
+        <!-- Exercise Strength Analytics -->
+        <div class="glass-card rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-[10px] font-bold uppercase tracking-widest text-cyanBrand">Strength Analytics</p>
+              <h2 class="font-display text-base font-black text-white">Exercise Progression</h2>
+            </div>
+          </div>
+          <select id="prog-ex-select" onchange="renderProgressExerciseChart()" class="w-full bg-obsidian border border-white/[0.1] rounded-xl px-3 py-2.5 text-xs font-bold text-white focus:outline-none focus:border-cyanBrand"></select>
+          <div class="grid grid-cols-3 gap-1.5 bg-obsidian p-1 rounded-xl border border-white/[0.06]">
+            <button onclick="setProgMetric('weight')" id="pmetric-weight" class="py-1.5 rounded-lg text-[11px] font-bold bg-cyanBrand text-obsidian">Max Weight</button>
+            <button onclick="setProgMetric('1rm')" id="pmetric-1rm" class="py-1.5 rounded-lg text-[11px] font-bold text-slate-400">Est. 1RM</button>
+            <button onclick="setProgMetric('volume')" id="pmetric-volume" class="py-1.5 rounded-lg text-[11px] font-bold text-slate-400">Volume</button>
+          </div>
+          <div class="h-44 w-full">
+            <canvas id="prog-ex-chart"></canvas>
+          </div>
+        </div>
+
+        <!-- 28-Day Visual Consistency Heatmap -->
+        <div class="glass-card rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-[10px] font-bold uppercase tracking-widest text-violetBrand">28-Day Consistency</p>
+              <h2 class="font-display text-base font-black text-white">Activity Heatmap</h2>
+            </div>
+            <span id="heatmap-perfect-count" class="text-xs font-bold text-limeBrand tabular">0 Perfect Days</span>
+          </div>
+          <div id="consistency-heatmap" class="grid grid-cols-7 gap-1.5"></div>
+          <div class="flex items-center justify-end gap-1.5 text-[10px] text-slate-400">
+            <span>Less</span>
+            <span class="w-3 h-3 rounded bg-white/[0.06]"></span>
+            <span class="w-3 h-3 rounded bg-lime-500/30"></span>
+            <span class="w-3 h-3 rounded bg-lime-500/60"></span>
+            <span class="w-3 h-3 rounded bg-limeBrand"></span>
+            <span>More</span>
+          </div>
+        </div>
+
+        <!-- Habit Analytics: Weed Cutback, Drinking & Shoulder Comfort -->
+        <div class="glass-card rounded-2xl p-4 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-[10px] font-bold uppercase tracking-widest text-limeBrand">Lifestyle &amp; Recovery</p>
+              <h2 class="font-display text-base font-black text-white">Weed Cutback &amp; Drinking</h2>
+            </div>
+            <div class="text-right">
+              <p class="text-[10px] text-slate-400 font-semibold">Smoke-Free Streak</p>
+              <p id="prog-smoke-streak" class="font-display text-base font-black text-limeBrand tabular">0 Days</p>
+            </div>
+          </div>
+
+          <!-- Shoulder Comfort Trend Badge -->
+          <div class="flex items-center justify-between bg-obsidian/80 border border-white/[0.08] rounded-xl px-3.5 py-2.5">
+            <span class="text-xs font-bold text-slate-300">🛡️ Avg Shoulder Comfort (Push)</span>
+            <span id="prog-shoulder-avg" class="text-xs font-extrabold text-amberBrand tabular">4.2 / 5.0</span>
+          </div>
+
+          <!-- Quick Log Today's Weed & Drinks -->
+          <div class="bg-obsidian/80 border border-white/[0.08] rounded-xl p-3 space-y-3">
+            <p class="text-xs font-bold text-white">Log Today's Weed Status</p>
+            <div class="grid grid-cols-3 gap-2">
+              <button onclick="logTodayWeed('free', 0)" id="wbtn-free" class="py-2 rounded-xl text-xs font-extrabold border transition active:scale-95">🌿 Smoke-Free</button>
+              <button onclick="logTodayWeed('light', 1)" id="wbtn-light" class="py-2 rounded-xl text-xs font-extrabold border transition active:scale-95">Light (1-2)</button>
+              <button onclick="logTodayWeed('mod', 3)" id="wbtn-mod" class="py-2 rounded-xl text-xs font-extrabold border transition active:scale-95">Moderate (3+)</button>
+            </div>
+            <div class="flex gap-2">
+              <input type="text" id="prog-weed-note" placeholder="Optional note (e.g. 2 cones / 0.5g)" class="flex-1 bg-surface border border-white/[0.1] rounded-xl px-3 py-2 text-xs text-white focus:border-limeBrand focus:outline-none">
+              <button onclick="saveWeedNote()" class="px-3 py-2 rounded-xl bg-white/[0.08] text-xs font-bold text-white">Save</button>
+            </div>
+
+            <div class="border-t border-white/[0.08] pt-2.5 space-y-2">
+              <p class="text-xs font-bold text-white">🍺 Log Today's Drinking</p>
+              <div class="grid grid-cols-4 gap-1.5">
+                <button onclick="logTodayDrinks(0)" id="dbtn-0" class="py-1.5 rounded-lg text-xs font-bold border">0</button>
+                <button onclick="logTodayDrinks(2)" id="dbtn-2" class="py-1.5 rounded-lg text-xs font-bold border">1–2</button>
+                <button onclick="logTodayDrinks(4)" id="dbtn-4" class="py-1.5 rounded-lg text-xs font-bold border">3–5</button>
+                <button onclick="logTodayDrinks(6)" id="dbtn-6" class="py-1.5 rounded-lg text-xs font-bold border">6+</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 14-Day Weed Cutback Bar Chart -->
+          <div>
+            <p class="text-[11px] font-semibold text-slate-400 mb-2">14-Day Weed Cutback Trend (Lower is Better)</p>
+            <div class="h-36 w-full">
+              <canvas id="prog-weed-chart"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== BOTTOM NAVIGATION BAR ==================== -->
+    <nav class="fixed bottom-0 inset-x-0 z-40 glass-nav border-t border-white/[0.08]">
+      <div class="max-w-md mx-auto grid grid-cols-5 gap-1 px-2 py-2">
+        <button onclick="switchTab('today')" data-nav="today" class="nav-btn flex flex-col items-center py-1.5 rounded-xl text-cyanBrand bg-cyan-500/10 transition">
+          <i data-lucide="home" class="w-5 h-5"></i>
+          <span class="text-[10px] font-bold mt-0.5">Today</span>
+        </button>
+        <button onclick="switchTab('calendar')" data-nav="calendar" class="nav-btn flex flex-col items-center py-1.5 rounded-xl text-slate-400 hover:text-white transition">
+          <i data-lucide="calendar-check" class="w-5 h-5"></i>
+          <span class="text-[10px] font-bold mt-0.5">Calendar</span>
+        </button>
+        <button onclick="switchTab('workouts')" data-nav="workouts" class="nav-btn flex flex-col items-center py-1.5 rounded-xl text-slate-400 hover:text-white transition">
+          <i data-lucide="dumbbell" class="w-5 h-5"></i>
+          <span class="text-[10px] font-bold mt-0.5">Workouts</span>
+        </button>
+        <button onclick="switchTab('fuel')" data-nav="fuel" class="nav-btn flex flex-col items-center py-1.5 rounded-xl text-slate-400 hover:text-white transition">
+          <i data-lucide="utensils" class="w-5 h-5"></i>
+          <span class="text-[10px] font-bold mt-0.5">Fuel</span>
+        </button>
+        <button onclick="switchTab('progress')" data-nav="progress" class="nav-btn flex flex-col items-center py-1.5 rounded-xl text-slate-400 hover:text-white transition">
+          <i data-lucide="trending-up" class="w-5 h-5"></i>
+          <span class="text-[10px] font-bold mt-0.5">Progress</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- ==================== MODAL: PROFILES SWITCHER & CREATOR ==================== -->
+  <div id="profiles-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center">
+    <div class="bg-surface border-t sm:border border-white/[0.12] w-full max-w-md max-h-[90vh] rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden shadow-2xl">
+      <div class="p-4 border-b border-white/[0.08] flex items-center justify-between">
+        <div>
+          <h3 class="font-display text-base font-black text-white">Profiles (No Login Needed)</h3>
+          <p class="text-[11px] text-slate-400">Switch users instantly — all data stays isolated</p>
+        </div>
+        <button onclick="closeProfilesModal()" class="p-2 rounded-xl bg-white/[0.06] text-slate-300">✕</button>
+      </div>
+
+      <div class="p-4 overflow-y-auto space-y-4">
+        <!-- Profile List -->
+        <div id="profiles-list" class="space-y-2.5"></div>
+
+        <!-- Toggle Create New Profile Form -->
+        <button onclick="toggleCreateProfileForm()" class="w-full py-2.5 rounded-xl border border-dashed border-cyanBrand/50 text-cyanBrand font-extrabold text-xs hover:bg-cyanBrand/10 transition">
+          + Create New Profile
+        </button>
+
+        <!-- Create / Edit Profile Form -->
+        <div id="create-profile-form" class="hidden bg-obsidian border border-white/[0.1] rounded-2xl p-3.5 space-y-3">
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-limeBrand">New Profile Setup</h4>
+          <div class="grid grid-cols-3 gap-2">
+            <input type="text" id="np-name" placeholder="Name" class="col-span-2 bg-surface border border-white/[0.1] rounded-xl px-3 py-2 text-xs text-white">
+            <select id="np-emoji" class="bg-surface border border-white/[0.1] rounded-xl px-2 py-2 text-xs text-white">
+              <option value="🔥">🔥 Fire</option>
+              <option value="⚡">⚡ Bolt</option>
+              <option value="🦁">🦁 Lion</option>
+              <option value="💪">💪 Flex</option>
+              <option value="🚀">🚀 Rocket</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <select id="np-goal" class="bg-surface border border-white/[0.1] rounded-xl px-2.5 py-2 text-xs text-white">
+              <option value="Lean Bulk">Lean Bulk</option>
+              <option value="Cut">Cut</option>
+              <option value="Recomp">Recomp</option>
+              <option value="Strength">Strength</option>
+            </select>
+            <select id="np-split" class="bg-surface border border-white/[0.1] rounded-xl px-2.5 py-2 text-xs text-white">
+              <option value="PPL5">5-Day PPL</option>
+              <option value="UL4">4-Day Upper/Lower</option>
+              <option value="FB3">3-Day Full Body</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <input type="number" step="0.1" id="np-startw" placeholder="Start Weight (kg)" class="bg-surface border border-white/[0.1] rounded-xl px-3 py-2 text-xs text-white">
+            <input type="number" step="0.1" id="np-targetw" placeholder="Target Weight (kg)" class="bg-surface border border-white/[0.1] rounded-xl px-3 py-2 text-xs text-white">
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <input type="number" id="np-kcal" placeholder="Daily Kcal (e.g. 3000)" class="bg-surface border border-white/[0.1] rounded-xl px-3 py-2 text-xs text-white">
+            <input type="number" id="np-pro" placeholder="Protein g (e.g. 180)" class="bg-surface border border-white/[0.1] rounded-xl px-3 py-2 text-xs text-white">
+          </div>
+          <input type="text" id="np-exclusions" placeholder="Dietary exclusions (e.g. No dairy, no nuts)" class="w-full bg-surface border border-white/[0.1] rounded-xl px-3 py-2 text-xs text-white">
+          <button onclick="createNewProfile()" class="w-full py-2.5 rounded-xl bg-limeBrand text-obsidian font-extrabold text-xs active:scale-95 transition">
+            Save &amp; Switch to Profile
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: EXERCISE LOGGER ==================== -->
+  <div id="exercise-modal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center">
+    <div class="bg-surface border-t sm:border border-white/[0.12] w-full max-w-md max-h-[94vh] rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden shadow-2xl">
+      <!-- Header -->
+      <div class="p-4 border-b border-white/[0.08] flex items-start justify-between gap-2">
+        <div>
+          <div id="exm-badge" class="mb-1"></div>
+          <h3 id="exm-name" class="font-display text-base font-black text-white leading-tight">Exercise</h3>
+          <p id="exm-meta" class="text-[11px] text-slate-400 mt-0.5"></p>
+        </div>
+        <button onclick="closeExerciseModal()" class="p-2 rounded-xl bg-white/[0.06] text-slate-300">✕</button>
+      </div>
+
+      <!-- Body -->
+      <div class="p-4 overflow-y-auto space-y-4">
+        <!-- PR Celebration Banner -->
+        <div id="exm-pr-banner" class="hidden rounded-xl bg-gradient-to-r from-amber-500/20 to-rose-500/20 border border-amber-400/50 px-3 py-2 text-center text-xs font-extrabold text-amber-300">
+          🏆 NEW PERSONAL RECORD DETECTED!
+        </div>
+
+        <!-- Circular Rest Timer + Plate Calc Row -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <!-- Rest Timer -->
+          <div class="bg-obsidian border border-white/[0.08] rounded-2xl p-3 flex flex-col items-center justify-center space-y-2">
+            <div class="relative w-16 h-16 flex items-center justify-center">
+              <svg class="w-16 h-16" viewBox="0 0 64 64">
+                <circle cx="32" cy="32" r="27" fill="none" stroke="rgba(34,211,238,0.15)" stroke-width="5" />
+                <circle id="timer-ring" class="ring-circle" cx="32" cy="32" r="27" fill="none" stroke="#22D3EE" stroke-width="5" stroke-linecap="round" stroke-dasharray="169.65" stroke-dashoffset="0" />
+              </svg>
+              <span id="timer-text" class="absolute text-xs font-black text-white tabular">01:30</span>
+            </div>
+            <div class="flex gap-1">
+              <button onclick="adjustTimer(-15)" class="px-1.5 py-0.5 rounded bg-white/[0.07] text-[10px] font-bold">-15</button>
+              <button id="timer-toggle-btn" onclick="toggleTimer()" class="px-2.5 py-0.5 rounded bg-cyanBrand text-obsidian text-[10px] font-extrabold">Start</button>
+              <button onclick="adjustTimer(15)" class="px-1.5 py-0.5 rounded bg-white/[0.07] text-[10px] font-bold">+15</button>
+            </div>
+            <div class="flex gap-1 text-[9px] text-slate-400">
+              <button onclick="setTimerPreset(60)" class="hover:text-white">60s</button>·
+              <button onclick="setTimerPreset(90)" class="hover:text-white">90s</button>·
+              <button onclick="setTimerPreset(120)" class="hover:text-white">120s</button>·
+              <button onclick="setTimerPreset(180)" class="hover:text-white">180s</button>
+            </div>
+          </div>
+
+          <!-- Quick Barbell Plate Calculator -->
+          <div class="bg-obsidian border border-white/[0.08] rounded-2xl p-3 flex flex-col justify-between space-y-1.5">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-violetBrand">Plate Calc (20kg Bar)</p>
+            <input type="number" step="2.5" id="plate-calc-input" oninput="calcPlates()" placeholder="Target kg (e.g. 80)" class="w-full bg-surface border border-white/[0.1] rounded-lg px-2 py-1.5 text-xs font-bold text-white tabular focus:outline-none focus:border-violetBrand">
+            <p id="plate-calc-out" class="text-[10px] text-slate-300 leading-tight min-h-[28px]">Enter weight for per-side plates.</p>
+          </div>
+        </div>
+
+        <!-- Set Logger Table -->
+        <div class="space-y-2">
+          <div class="grid grid-cols-12 gap-1.5 text-[10px] font-bold uppercase text-slate-400 px-1">
+            <div class="col-span-1 text-center">#</div>
+            <div class="col-span-4">Weight (kg)</div>
+            <div class="col-span-3">Reps</div>
+            <div class="col-span-2">RIR</div>
+            <div class="col-span-2 text-center">Done</div>
+          </div>
+          <div id="exm-sets-list" class="space-y-2"></div>
+          <button onclick="addModalSetRow()" class="w-full py-2 rounded-xl border border-dashed border-white/[0.15] text-xs font-bold text-slate-300 hover:border-cyanBrand hover:text-cyanBrand transition">
+            + Add Set
+          </button>
+        </div>
+
+        <!-- Expandable Form & Shoulder Cues -->
+        <details class="bg-obsidian border border-white/[0.08] rounded-xl px-3 py-2.5 text-xs">
+          <summary class="font-bold text-cyanBrand cursor-pointer">Form &amp; Shoulder Safety Cues</summary>
+          <p id="exm-cues" class="mt-2 text-slate-300 leading-relaxed"></p>
+        </details>
+
+        <!-- Embedded Exercise Progression Chart -->
+        <div class="bg-obsidian border border-white/[0.08] rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold text-slate-300">Progression Chart</span>
+            <div class="flex gap-1 text-[10px]">
+              <button onclick="setModalChartMetric('weight')" id="mchart-weight" class="px-2 py-0.5 rounded bg-cyanBrand text-obsidian font-bold">Weight</button>
+              <button onclick="setModalChartMetric('1rm')" id="mchart-1rm" class="px-2 py-0.5 rounded bg-white/[0.06] text-slate-400 font-bold">1RM</button>
+              <button onclick="setModalChartMetric('volume')" id="mchart-volume" class="px-2 py-0.5 rounded bg-white/[0.06] text-slate-400 font-bold">Vol</button>
+            </div>
+          </div>
+          <div class="h-36 w-full">
+            <canvas id="exm-chart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="p-4 border-t border-white/[0.08] bg-obsidian/90">
+        <button onclick="saveExerciseModalLog()" class="w-full py-3 rounded-xl bg-gradient-to-r from-cyanBrand to-limeBrand text-obsidian font-display font-black text-sm shadow-lg active:scale-95 transition">
+          Save Exercise Log (+25 XP)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: FAMILY DINNER ==================== -->
+  <div id="family-dinner-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-surface border border-white/[0.12] w-full max-w-sm rounded-2xl p-4 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display text-sm font-black text-white">Edit Family Dinner (Meal 4)</h3>
+        <button onclick="closeFamilyDinnerModal()" class="text-slate-400">✕</button>
+      </div>
+      <input type="text" id="fd-name" placeholder="What did Dad cook?" class="w-full bg-obsidian border border-white/[0.1] rounded-xl px-3 py-2 text-xs text-white">
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="setDinnerPreset('Meat, Rice & Veg', 850, 50, 90, 28)" class="p-2 rounded-xl bg-obsidian border border-white/[0.08] text-left">
+          <p class="text-xs font-bold text-white">Meat + Rice + Veg</p>
+          <p class="text-[10px] text-amberBrand">850 kcal · 50g P</p>
+        </button>
+        <button onclick="setDinnerPreset('Big Roast / Pasta', 1050, 56, 115, 36)" class="p-2 rounded-xl bg-obsidian border border-white/[0.08] text-left">
+          <p class="text-xs font-bold text-white">Big Roast / Pasta</p>
+          <p class="text-[10px] text-amberBrand">1050 kcal · 56g P</p>
+        </button>
+      </div>
+      <div class="grid grid-cols-4 gap-2">
+        <div><label class="text-[9px] text-slate-400 font-bold">KCAL</label><input type="number" id="fd-kcal" value="850" class="w-full bg-obsidian border border-white/[0.1] rounded-lg px-2 py-1.5 text-xs text-white tabular"></div>
+        <div><label class="text-[9px] text-slate-400 font-bold">PRO</label><input type="number" id="fd-p" value="44" class="w-full bg-obsidian border border-white/[0.1] rounded-lg px-2 py-1.5 text-xs text-white tabular"></div>
+        <div><label class="text-[9px] text-slate-400 font-bold">CARB</label><input type="number" id="fd-c" value="96" class="w-full bg-obsidian border border-white/[0.1] rounded-lg px-2 py-1.5 text-xs text-white tabular"></div>
+        <div><label class="text-[9px] text-slate-400 font-bold">FAT</label><input type="number" id="fd-f" value="32" class="w-full bg-obsidian border border-white/[0.1] rounded-lg px-2 py-1.5 text-xs text-white tabular"></div>
+      </div>
+      <button onclick="saveFamilyDinner()" class="w-full py-2.5 rounded-xl bg-amberBrand text-obsidian font-extrabold text-xs">Save Dinner</button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: QUICK WEIGHT ==================== -->
+  <div id="weight-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-surface border border-white/[0.12] w-full max-w-xs rounded-2xl p-4 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display text-sm font-black text-white">Log Body Weight</h3>
+        <button onclick="closeQuickWeightModal()" class="text-slate-400">✕</button>
+      </div>
+      <input type="number" step="0.1" id="qw-input" placeholder="e.g. 85.8 kg" class="w-full bg-obsidian border border-white/[0.1] rounded-xl px-3 py-3 text-lg font-black text-white tabular focus:border-limeBrand focus:outline-none">
+      <button onclick="submitQuickWeight()" class="w-full py-2.5 rounded-xl bg-limeBrand text-obsidian font-extrabold text-xs">Save Weight (+15 XP)</button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: WORKOUT COMPLETE SUMMARY ==================== -->
+  <div id="workout-done-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-surface border border-limeBrand/40 w-full max-w-xs rounded-3xl p-5 text-center space-y-3 shadow-2xl">
+      <div class="text-4xl">🏆</div>
+      <h3 class="font-display text-lg font-black text-white">Workout Crushed!</h3>
+      <p id="wd-summary" class="text-xs text-slate-300 leading-relaxed"></p>
+      <div class="inline-block px-3 py-1 rounded-full bg-limeBrand/20 border border-limeBrand/40 text-limeBrand text-xs font-extrabold">+100 XP Earned</div>
+      <button onclick="document.getElementById('workout-done-modal').classList.add('hidden')" class="w-full py-2.5 rounded-xl bg-limeBrand text-obsidian font-extrabold text-xs">Keep Grinding</button>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-full bg-limeBrand text-obsidian font-extrabold text-xs shadow-2xl whitespace-nowrap"></div>
+
+  <!-- ==================== APP SCRIPT ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // ---------- DATE HELPERS ----------
+    function getLocalDateStr(offsetDays = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+    function formatPrettyDate(dateStr) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      return new Date(y, m - 1, d).toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' });
+    }
+
+    // ---------- SPLIT TEMPLATES & WORKOUT DATABASE ----------
+    const SHOULDER_PREHAB = [
+      { id: "pre_1", name: "Band Pull-Aparts", detail: "2 × 15–20 • Squeeze shoulder blades" },
+      { id: "pre_2", name: "External Rotations (Band/Cable)", detail: "2 × 12/side • Elbow pinned, zero pain" },
+      { id: "pre_3", name: "Scapular Push-Ups", detail: "2 × 12 • Controlled protraction/retraction" }
+    ];
+
+    const WORKOUT_DB = {
+      "Push A": {
+        type: "Push", short: "P", color: "cyan", title: "Push A — Chest & Shoulder Rebuild",
+        muscles: ["Chest", "Front/Side Delts", "Triceps"], estTime: "55 min", isPush: true,
+        gym: [
+          { id: "neutral_db_bench", name: "Neutral-Grip DB Bench Press", sets: 4, reps: "8–10", tempo: "3-1-1-0", rir: "2", shoulderRebuild: false, cues: "Palms facing each other to protect the front shoulder. Keep shoulder blades retracted." },
+          { id: "seated_neutral_ohp", name: "Seated Neutral-Grip DB Overhead Press", sets: 3, reps: "10–12", tempo: "3-1-1-0", rir: "2–3", shoulderRebuild: true, cues: "Start light to rebuild overhead strength. Keep elbows 30–45° forward in scapular plane." },
+          { id: "incline_db_30", name: "Incline DB Press (30°)", sets: 3, reps: "8–12", tempo: "3-1-1-0", rir: "1–2", shoulderRebuild: false, cues: "Low 30° bench angle minimizes anterior shoulder stress." },
+          { id: "cable_fly", name: "Standing Cable Flye", sets: 3, reps: "12–15", tempo: "2-1-1-1", rir: "1", shoulderRebuild: false, cues: "Sweep across lower chest, stop before shoulder rolls forward." },
+          { id: "cable_lat_raise", name: "Cable Lateral Raise", sets: 4, reps: "12–15", tempo: "2-1-1-0", rir: "1", shoulderRebuild: false, cues: "Lead with elbows slightly forward; smooth tension." },
+          { id: "rope_pushdown", name: "Tricep Rope Pushdown", sets: 3, reps: "10–14", tempo: "2-0-1-1", rir: "1", shoulderRebuild: false, cues: "Pin elbows to ribs, flare rope apart at bottom." }
+        ],
+        home: [
+          { id: "home_pushup", name: "Slow Deficit Push-Ups", sets: 4, reps: "12–18", tempo: "3-1-1-0", rir: "1–2", shoulderRebuild: false, cues: "Elbows 45°, full stretch." },
+          { id: "home_pike_press", name: "Elevated Pike Press (Light)", sets: 3, reps: "8–12", tempo: "3-1-1-0", rir: "2–3", shoulderRebuild: true, cues: "Controlled depth, stop if any pinch occurs." },
+          { id: "home_band_fly", name: "Banded Chest Flye", sets: 3, reps: "15–20", tempo: "2-1-1-1", rir: "1", shoulderRebuild: false, cues: "Squeeze pecs at center." },
+          { id: "home_diamond_pushup", name: "Close-Grip Push-Ups", sets: 3, reps: "10–15", tempo: "2-1-1-0", rir: "1", shoulderRebuild: false, cues: "Elbows tucked tight." }
+        ]
+      },
+      "Pull A": {
+        type: "Pull", short: "PL", color: "violet", title: "Pull A — Lat Width & Rear Delts",
+        muscles: ["Lats", "Mid-Back", "Rear Delts", "Biceps"], estTime: "55 min", isPush: false,
+        gym: [
+          { id: "lat_pulldown", name: "Neutral-Grip Lat Pulldown", sets: 4, reps: "8–12", tempo: "2-1-1-1", rir: "1–2", shoulderRebuild: false, cues: "Drive elbows down toward hips, chest tall." },
+          { id: "chest_supported_row", name: "Chest-Supported Machine Row", sets: 4, reps: "8–12", tempo: "2-1-1-1", rir: "1–2", shoulderRebuild: false, cues: "Full protraction at stretch, squeeze mid-back." },
+          { id: "single_arm_db_row", name: "Single-Arm DB Row", sets: 3, reps: "10–12", tempo: "2-1-1-0", rir: "1", shoulderRebuild: false, cues: "Pull to hip pocket, zero torso twist." },
+          { id: "face_pulls", name: "Cable Face Pulls", sets: 3, reps: "15–20", tempo: "2-1-1-1", rir: "1–2", shoulderRebuild: false, cues: "Pull to forehead with external rotation for shoulder health." },
+          { id: "incline_db_curl", name: "Incline DB Curl", sets: 3, reps: "10–12", tempo: "3-1-1-0", rir: "1", shoulderRebuild: false, cues: "Elbows pinned behind torso." },
+          { id: "hammer_curl", name: "DB Hammer Curl", sets: 3, reps: "10–14", tempo: "2-0-1-1", rir: "1", shoulderRebuild: false, cues: "Neutral grip, zero swing." }
+        ],
+        home: [
+          { id: "home_pullup", name: "Pull-Ups / Inverted Rows", sets: 4, reps: "8–12", tempo: "2-1-1-0", rir: "1–2", shoulderRebuild: false, cues: "Full dead hang stretch." },
+          { id: "home_backpack_row", name: "Heavy Backpack Row", sets: 4, reps: "12–15", tempo: "2-1-1-1", rir: "1", shoulderRebuild: false, cues: "Flat back, pull to lower ribs." },
+          { id: "home_band_facepull", name: "Banded Face Pulls", sets: 3, reps: "15–20", tempo: "2-1-1-1", rir: "1", shoulderRebuild: false, cues: "External rotation focus." },
+          { id: "home_band_curl", name: "Banded Bicep Curls", sets: 4, reps: "12–16", tempo: "2-1-1-0", rir: "1", shoulderRebuild: false, cues: "Squeeze hard at top." }
+        ]
+      },
+      "Legs A": {
+        type: "Legs", short: "L", color: "lime", title: "Legs A — Quads & Calves",
+        muscles: ["Quads", "Hamstrings", "Calves"], estTime: "50 min", isPush: false,
+        gym: [
+          { id: "hack_squat", name: "Hack Squat / Pendulum Squat", sets: 4, reps: "8–10", tempo: "3-1-1-0", rir: "1–2", shoulderRebuild: false, cues: "Full knee flexion, lower back glued to pad." },
+          { id: "rdl_db", name: "Dumbbell Romanian Deadlift", sets: 3, reps: "8–10", tempo: "3-1-1-0", rir: "2", shoulderRebuild: false, cues: "Push hips back, soft knee bend." },
+          { id: "leg_press", name: "45° Leg Press", sets: 3, reps: "10–14", tempo: "3-1-1-0", rir: "1", shoulderRebuild: false, cues: "Don't lock knees at top." },
+          { id: "leg_extension", name: "Seated Leg Extension", sets: 3, reps: "12–15", tempo: "2-1-1-1", rir: "0–1", shoulderRebuild: false, cues: "Pause 1s at top." },
+          { id: "standing_calf", name: "Standing Calf Raise", sets: 4, reps: "10–15", tempo: "2-2-1-1", rir: "1", shoulderRebuild: false, cues: "Full 2-second stretch at bottom." }
+        ],
+        home: [
+          { id: "home_bulgarian", name: "Bulgarian Split Squats", sets: 4, reps: "10–12/leg", tempo: "3-1-1-0", rir: "1–2", shoulderRebuild: false, cues: "Rear foot elevated." },
+          { id: "home_single_rdl", name: "Single-Leg RDL", sets: 3, reps: "12/leg", tempo: "3-1-1-0", rir: "1–2", shoulderRebuild: false, cues: "Hinge cleanly at hips." },
+          { id: "home_calf", name: "Single-Leg Step Calf Raises", sets: 4, reps: "15/leg", tempo: "2-2-1-1", rir: "1", shoulderRebuild: false, cues: "Full bottom stretch." }
+        ]
+      },
+      "Push B": {
+        type: "Push", short: "P", color: "cyan", title: "Push B — Machine Chest & Landmine",
+        muscles: ["Chest", "Shoulders", "Triceps"], estTime: "50 min", isPush: true,
+        gym: [
+          { id: "converging_chest_press", name: "Converging Machine Chest Press", sets: 4, reps: "8–12", tempo: "3-1-1-0", rir: "1–2", shoulderRebuild: false, cues: "Handles aligned with mid-chest; zero joint strain." },
+          { id: "landmine_press", name: "Half-Kneeling Landmine Press", sets: 3, reps: "10–12/side", tempo: "3-1-1-0", rir: "2–3", shoulderRebuild: true, cues: "Arcing path is ultra shoulder-friendly. Start light and build up." },
+          { id: "pec_deck", name: "Pec Deck Machine Flye", sets: 3, reps: "12–15", tempo: "2-1-1-1", rir: "1", shoulderRebuild: false, cues: "Chest proud, don't let elbows drift too far back." },
+          { id: "db_lat_raise", name: "Seated DB Lateral Raise", sets: 4, reps: "12–15", tempo: "2-1-1-0", rir: "1", shoulderRebuild: false, cues: "Raise in scapular plane." },
+          { id: "oh_cable_ext", name: "Overhead Cable Tricep Extension", sets: 3, reps: "10–14", tempo: "2-1-1-0", rir: "1", shoulderRebuild: false, cues: "Deep long-head stretch." }
+        ],
+        home: [
+          { id: "home_incline_pushup", name: "Feet-Elevated Push-Ups", sets: 4, reps: "10–15", tempo: "3-1-1-0", rir: "1–2", shoulderRebuild: false, cues: "Upper chest focus." },
+          { id: "home_band_ohp", name: "Banded Neutral Overhead Press", sets: 3, reps: "12–15", tempo: "3-1-1-0", rir: "2–3", shoulderRebuild: true, cues: "Light band, smooth scapular plane." },
+          { id: "home_band_tri", name: "Overhead Banded Tricep Ext.", sets: 3, reps: "15–20", tempo: "2-1-1-0", rir: "1", shoulderRebuild: false, cues: "Full stretch behind head." }
+        ]
+      },
+      "Pull B": {
+        type: "Pull", short: "PL", color: "violet", title: "Pull B — Back Thickness & Arms",
+        muscles: ["Mid-Back", "Lats", "Biceps"], estTime: "50 min", isPush: false,
+        gym: [
+          { id: "tbar_row", name: "Chest-Supported T-Bar Row", sets: 4, reps: "8–10", tempo: "2-1-1-1", rir: "1–2", shoulderRebuild: false, cues: "Pull elbows back cleanly." },
+          { id: "single_arm_pulldown", name: "Single-Arm Cable Pulldown", sets: 3, reps: "10–12/side", tempo: "2-1-1-1", rir: "1", shoulderRebuild: false, cues: "Drive elbow into hip." },
+          { id: "reverse_pec_deck", name: "Reverse Pec Deck", sets: 4, reps: "12–16", tempo: "2-1-1-1", rir: "1", shoulderRebuild: false, cues: "Push hands wide." },
+          { id: "ez_bar_curl", name: "EZ-Bar Preacher Curl", sets: 3, reps: "8–12", tempo: "3-1-1-0", rir: "1", shoulderRebuild: false, cues: "Controlled eccentric." }
+        ],
+        home: [
+          { id: "home_chinups", name: "Chin-Ups / Underhand Rows", sets: 4, reps: "8–12", tempo: "2-1-1-0", rir: "1–2", shoulderRebuild: false, cues: "Bicep & lat builder." },
+          { id: "home_band_row", name: "Seated Banded Row", sets: 4, reps: "15–20", tempo: "2-1-1-1", rir: "1", shoulderRebuild: false, cues: "Squeeze mid-back." }
+        ]
+      },
+      "Legs B": {
+        type: "Legs", short: "L", color: "lime", title: "Legs B — Hamstrings & Glutes",
+        muscles: ["Hamstrings", "Glutes", "Quads"], estTime: "50 min", isPush: false,
+        gym: [
+          { id: "seated_leg_curl", name: "Seated Leg Curl", sets: 4, reps: "10–12", tempo: "2-1-1-1", rir: "1", shoulderRebuild: false, cues: "Full hamstring stretch." },
+          { id: "smith_squat", name: "Smith Machine Squat", sets: 4, reps: "8–10", tempo: "3-1-1-0", rir: "1–2", shoulderRebuild: false, cues: "Upright torso, deep control." },
+          { id: "hip_thrust", name: "Machine / Barbell Hip Thrust", sets: 3, reps: "10–12", tempo: "2-1-1-1", rir: "1", shoulderRebuild: false, cues: "Pause at full lockout." },
+          { id: "seated_calf", name: "Seated Calf Raise", sets: 4, reps: "12–16", tempo: "2-2-1-1", rir: "1", shoulderRebuild: false, cues: "Full 2s stretch." }
+        ],
+        home: [
+          { id: "home_nordic_curl", name: "Sliding Towel Hamstring Curls", sets: 4, reps: "10–15", tempo: "3-1-1-0", rir: "1", shoulderRebuild: false, cues: "Hips bridged high." },
+          { id: "home_glute_bridge", name: "Single-Leg Glute Bridges", sets: 3, reps: "15/leg", tempo: "2-1-1-1", rir: "1", shoulderRebuild: false, cues: "Squeeze hard at top." }
+        ]
+      }
+    };
+
+    const SPLIT_CONFIGS = {
+      PPL5: { label: "5-Day PPL", seq: ["Push A", "Pull A", "Legs A", "Push B", "Pull B", "Legs B"], maxConsec: 5 },
+      UL4: { label: "4-Day Upper/Lower", seq: ["Push A", "Legs A", "Pull A", "Legs B"], maxConsec: 2 },
+      FB3: { label: "3-Day Full Body", seq: ["Push A", "Pull A", "Legs A"], maxConsec: 1 }
+    };
+
+    // ---------- PRE-LOADED ALDI & FOODLAND SA (2-8 DEC) MEALS & SHOPPING ----------
+    const AIDAN_MEALS = [
+      { id: "m1", name: "Peanut Butter, Date & Blended Banana Mass Shake", tag: "Fast Morning Shake", kcal: 880, p: 46, c: 115, f: 26, recipe: "Blend 400ml ALDI Farmdale full cream milk, 75g ALDI rolled oats, 1 scoop whey protein, 35g Foodland special Bega peanut butter, 3 Foodland Trident pitted dates, and 1 frozen banana until completely smooth (no raw banana texture). Ready in 2 mins." },
+      { id: "m2", name: "Teriyaki Chicken Mince & Jasmine Rice Work Bowls", tag: "Batch-Cook Work Meal", kcal: 920, p: 52, c: 118, f: 26, recipe: "Batch-cook 2x/week (4 serves): brown 1kg ALDI $3.99/500g chicken mince in 2 tbsp oil with garlic, ginger, soy sauce, honey, and sweet chilli. Portion 250g cooked mince over 1.5 cups steamed ALDI jasmine rice with Foodland bok choy and green beans (no mushrooms). Fridge/microwave ready." },
+      { id: "m3", name: "Choc-PB Protein Mousse & Cookie Crunch", tag: "Fridge/Freezer Snack", kcal: 650, p: 36, c: 74, f: 23, recipe: "Make 4 tubs ahead: whisk 250g ALDI Greek yoghurt, 1/2 scoop choc whey (or 100ml egg whites), 20g Foodland Bega peanut butter, 1 tbsp cocoa, 1 tbsp honey, vanilla. Chill or freeze 45 mins; top with 2 crushed ALDI $3.99 Belmont 40% choc chip cookies." },
+      { id: "m4", name: "Family Dinner (Flexible Slot)", tag: "Family Dinner", kcal: 850, p: 44, c: 96, f: 32, isFamilyDinner: true, recipe: "Eat whatever Dad cooks—aim for ~180–200g protein, carbs (rice, pasta, or Foodland $4.60/2kg washed potatoes), and veggies (no mushrooms). Weekly specials: Foodland $19.80/kg Beef Rump Steak or ALDI $7.49/kg Pork Leg Roast." },
+      { id: "m5", name: "Olga's Chicken Yiros & Cheese High-Protein Wrap + Orange", tag: "Evening Top-Up", kcal: 700, p: 32, c: 82, f: 27, recipe: "Pan-fry 125g Foodland special Olga's Chicken Yiros meat ($9.90/500g) for 4 mins. Load into 1 Foodland Simson's Pantry High Protein Souvlaki Wrap with 35g Foodland Tuscany shredded tasty cheese, garlic yoghurt drizzle, and iceberg lettuce + 1 Riverland Valencia orange." }
+    ];
+
+    const AIDAN_SHOPPING = {
+      specialsBanner: "2-8 Dec SA Specials: ALDI Chicken Mince $3.99/500g, Pork Leg Roast $7.49/kg & Choc Chip Cookies $3.99 | Foodland SA Olga's Chicken Yiros $9.90, Beef Rump $19.80/kg, Bega PB, Simson's High-Protein Wraps & Washed Spuds $4.60/2kg",
+      aldi: [
+        { id: "a1", item: "Broad Oak Farms Chicken Mince 500g x 4 ($3.99 ea - Super Saver)", checked: false },
+        { id: "a2", item: "Belmont 40% Choc Chip Cookies 400g ($3.99 - Special)", checked: false },
+        { id: "a3", item: "Ironbark Boneless Pork Leg Roast ($7.49/kg - optional)", checked: false },
+        { id: "a4", item: "Farmdale Full Cream Milk 2L x 2 & Greek Yoghurt 1kg x 2", checked: false },
+        { id: "a5", item: "Goldenvale Rolled Oats 900g & Imperial Jasmine Rice 2kg", checked: false },
+        { id: "a6", item: "Bananas 1kg (peel & freeze for blended shakes only)", checked: false }
+      ],
+      foodland: [
+        { id: "f1", item: "Olga's Fine Foods Chicken Yiros Meat 500g x 2 ($9.90 ea)", checked: false },
+        { id: "f2", item: "Simson's Pantry High Protein Souvlaki Wraps x 2 (Special)", checked: false },
+        { id: "f3", item: "Bega Peanut Butter 470g & Trident Pitted Dates 500g (Special)", checked: false },
+        { id: "f4", item: "Tuscany Shredded Tasty Cheese 750g ($12/kg - Special)", checked: false },
+        { id: "f5", item: "Bok Choy x 2, Green Beans 375g ($4.50) & Iceberg Lettuce", checked: false },
+        { id: "f6", item: "Riverland Valencia Oranges 1.5kg & Washed Potatoes 2kg ($4.60)", checked: false }
+      ]
+    };
+
+    // ---------- SEED DEFAULT MULTI-PROFILE STORE ----------
+    function buildDefaultStore() {
+      return {
+        activeProfileId: "aidan",
+        profiles: {
+          aidan: {
+            id: "aidan",
+            name: "Aidan",
+            emoji: "🔥",
+            goal: "Lean Bulk",
+            startWeight: 85.0,
+            targetWeight: 100.0,
+            targetDate: "Oct 2027",
+            splitKey: "PPL5",
+            exclusions: "No mushrooms, no raw bananas (blended/baked ok)",
+            macroTargets: { kcal: 4000, p: 210, c: 485, f: 134 },
+            xp: 340,
+            streak: 5,
+            freezeAvailable: true,
+            homeMode: false,
+            unavailableDates: [],
+            weights: [
+              { date: getLocalDateStr(-18), weight: 85.0 },
+              { date: getLocalDateStr(-12), weight: 85.4 },
+              { date: getLocalDateStr(-6), weight: 85.7 },
+              { date: getLocalDateStr(-1), weight: 86.1 }
+            ],
+            shoulderRatings: [4, 4, 5],
+            workoutLogs: {
+              neutral_db_bench: [
+                { date: getLocalDateStr(-12), sets: [{ w: 30, r: 10, rir: 2 }, { w: 30, r: 9, rir: 2 }], topWeight: 30, est1RM: 40, volume: 570 },
+                { date: getLocalDateStr(-5), sets: [{ w: 32.5, r: 9, rir: 2 }, { w: 32.5, r: 9, rir: 1 }], topWeight: 32.5, est1RM: 42.3, volume: 585 }
+              ],
+              seated_neutral_ohp: [
+                { date: getLocalDateStr(-12), sets: [{ w: 14, r: 12, rir: 3 }, { w: 14, r: 12, rir: 3 }], topWeight: 14, est1RM: 19.6, volume: 336 },
+                { date: getLocalDateStr(-5), sets: [{ w: 16, r: 11, rir: 2 }, { w: 16, r: 11, rir: 2 }], topWeight: 16, est1RM: 21.9, volume: 352 }
+              ],
+              lat_pulldown: [
+                { date: getLocalDateStr(-10), sets: [{ w: 70, r: 10, rir: 2 }, { w: 70, r: 10, rir: 1 }], topWeight: 70, est1RM: 93.3, volume: 1400 },
+                { date: getLocalDateStr(-3), sets: [{ w: 75, r: 9, rir: 2 }, { w: 75, r: 9, rir: 1 }], topWeight: 75, est1RM: 97.5, volume: 1350 }
+              ]
+            },
+            meals: JSON.parse(JSON.stringify(AIDAN_MEALS)),
+            shoppingList: JSON.parse(JSON.stringify(AIDAN_SHOPPING)),
+            dailyChecks: {}, // { [date]: { exercises: {}, prehab: {}, meals: {}, habits: {}, prep: {}, weighInDone: false, perfectAwarded: false } }
+            familyDinners: {},
+            habits: {
+              [getLocalDateStr(-3)]: { weedStatus: 'light', weedQty: 1, weedNote: '1 cone', drinks: 0 },
+              [getLocalDateStr(-2)]: { weedStatus: 'free', weedQty: 0, weedNote: '', drinks: 0 },
+              [getLocalDateStr(-1)]: { weedStatus: 'free', weedQty: 0, weedNote: '', drinks: 2 }
+            }
+          },
+          guest: {
+            id: "guest",
+            name: "Guest / Mate",
+            emoji: "⚡",
+            goal: "Recomp",
+            startWeight: 78.0,
+            targetWeight: 82.0,
+            targetDate: "Dec 2027",
+            splitKey: "UL4",
+            exclusions: "None",
+            macroTargets: { kcal: 2800, p: 170, c: 320, f: 85 },
+            xp: 120,
+            streak: 2,
+            freezeAvailable: true,
+            homeMode: false,
+            unavailableDates: [],
+            weights: [
+              { date: getLocalDateStr(-7), weight: 78.0 },
+              { date: getLocalDateStr(-1), weight: 78.3 }
+            ],
+            shoulderRatings: [5],
+            workoutLogs: {},
+            meals: JSON.parse(JSON.stringify(AIDAN_MEALS)).map(m => ({ ...m, kcal: Math.round(m.kcal * 0.7), p: Math.round(m.p * 0.8) })),
+            shoppingList: JSON.parse(JSON.stringify(AIDAN_SHOPPING)),
+            dailyChecks: {},
+            familyDinners: {},
+            habits: {}
+          }
+        }
+      };
+    }
+
+    // ---------- STATE & STORAGE ----------
+    const STORAGE_KEY = 'project100_v2_store';
+    let appStore = null;
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      appStore = saved ? JSON.parse(saved) : buildDefaultStore();
+    } catch {
+      appStore = buildDefaultStore();
+    }
+
+    function P() { return appStore.profiles[appStore.activeProfileId] || Object.values(appStore.profiles)[0]; }
+
+    // Firebase silent background sync
+    let db = null, fbUser = null, fbDocRef = null;
+    async function initSilentFirebase() {
+      try {
+        if (typeof __firebase_config === 'undefined' || !__firebase_config) return;
+        const app = initializeApp(JSON.parse(__firebase_config));
+        const auth = getAuth(app);
+        db = getFirestore(app);
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+        fbUser = auth.currentUser;
+        if (!fbUser) return;
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'project-100-v2';
+        fbDocRef = doc(db, 'artifacts', appId, 'users', fbUser.uid, 'project100', 'v2store');
+        onSnapshot(fbDocRef, (snap) => {
+          if (snap.exists() && snap.data().profiles) {
+            appStore = snap.data();
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appStore)); } catch {}
+            renderAll();
+          } else {
+            saveStore();
+          }
+        }, () => {});
+      } catch {}
+    }
+
+    function saveStore() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appStore)); } catch {}
+      if (fbUser && fbDocRef) {
+        setDoc(fbDocRef, appStore, { merge: true }).catch(() => {});
+      }
+    }
+
+    // ---------- UI TRANSIENT STATE ----------
+    let currentTab = 'today';
+    let selectedDate = getLocalDateStr(0);
+    let calViewYear = new Date().getFullYear();
+    let calViewMonth = new Date().getMonth();
+    let openAccordions = { workout: true, fuel: false, habits: false, prep: false };
+    let activeModalEx = null;
+    let activeModalSets = [];
+    let modalChartMetric = 'weight';
+    let progExMetric = 'weight';
+    let postWorkoutComfort = 4;
+
+    // Timer
+    let timerTotal = 90, timerLeft = 90, timerInt = null, timerOn = false;
+    // Charts
+    let charts = { bw: null, progEx: null, modalEx: null, weed: null };
+
+    // ---------- GAMIFICATION HELPERS ----------
+    const RANKS = [
+      { lv: 1, minXp: 0, title: "Rookie" },
+      { lv: 2, minXp: 200, title: "Grinder" },
+      { lv: 3, minXp: 500, title: "Consistent" },
+      { lv: 5, minXp: 1000, title: "Iron Regular" },
+      { lv: 8, minXp: 2200, title: "Aesthetic" },
+      { lv: 10, minXp: 4000, title: "Project 100 Legend" }
+    ];
+
+    function getRankInfo(xp) {
+      let cur = RANKS[0], next = RANKS[1];
+      for (let i = 0; i < RANKS.length; i++) {
+        if (xp >= RANKS[i].minXp) {
+          cur = RANKS[i];
+          next = RANKS[i + 1] || { minXp: cur.minXp + 1000, title: "Max" };
+        }
+      }
+      const pct = Math.min(100, Math.round(((xp - cur.minXp) / Math.max(1, next.minXp - cur.minXp)) * 100));
+      return { ...cur, nextXp: next.minXp, pct };
+    }
+
+    function addXP(amount) {
+      P().xp = (P().xp || 0) + amount;
+      saveStore();
+    }
+
+    function fireConfetti() {
+      if (typeof confetti === 'function') {
+        confetti({ particleCount: 70, spread: 65, origin: { y: 0.7 }, colors: ['#A3E635', '#22D3EE', '#F59E0B', '#A78BFA'] });
+      }
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window._tTimer);
+      window._tTimer = setTimeout(() => t.classList.add('hidden'), 2300);
+    }
+
+    function copyText(txt, msg = 'Copied!') {
+      const ta = document.createElement('textarea');
+      ta.value = txt;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast(msg); } catch { showToast('Copy failed'); }
+      document.body.removeChild(ta);
+    }
+
+    // ---------- DYNAMIC ROTATING SCHEDULE ENGINE ----------
+    // Computes schedule across a 60-day rolling window starting 15 days ago so calendar & shifts stay consistent
+    function getScheduleForDate(dateStr) {
+      const prof = P();
+      const cfg = SPLIT_CONFIGS[prof.splitKey] || SPLIT_CONFIGS.PPL5;
+      const anchor = getLocalDateStr(-14);
+      const startDt = new Date(anchor + 'T00:00:00');
+      const targetDt = new Date(dateStr + 'T00:00:00');
+      const diffDays = Math.round((targetDt - startDt) / 86400000);
+      if (diffDays < 0) return { date: dateStr, isUnavailable: false, isRest: true, workoutKey: null, short: 'R', color: 'slate', label: 'Rest Day' };
+
+      let seqIdx = 0;
+      let consec = 0;
+      for (let i = 0; i <= diffDays; i++) {
+        const curDt = new Date(startDt);
+        curDt.setDate(startDt.getDate() + i);
+        const curStr = `${curDt.getFullYear()}-${String(curDt.getMonth() + 1).padStart(2, '0')}-${String(curDt.getDate()).padStart(2, '0')}`;
+        const unavail = (prof.unavailableDates || []).includes(curStr);
+
+        let info;
+        if (unavail) {
+          info = { date: curStr, isUnavailable: true, isRest: true, workoutKey: null, short: 'U', color: 'amber', label: 'Unavailable (Shifted)' };
+          consec = 0;
+        } else if (consec >= cfg.maxConsec) {
+          info = { date: curStr, isUnavailable: false, isRest: true, workoutKey: null, short: 'R', color: 'slate', label: 'Rest & Recovery' };
+          consec = 0;
+        } else {
+          const wKey = cfg.seq[seqIdx % cfg.seq.length];
+          const wObj = WORKOUT_DB[wKey];
+          info = { date: curStr, isUnavailable: false, isRest: false, workoutKey: wKey, short: wObj.short, color: wObj.color, label: wKey };
+          seqIdx++;
+          consec++;
+        }
+        if (i === diffDays) return info;
+      }
+      return { date: dateStr, isUnavailable: false, isRest: true, workoutKey: null, short: 'R', color: 'slate', label: 'Rest' };
+    }
+
+    function ensureDayChecks(dateStr) {
+      const prof = P();
+      if (!prof.dailyChecks) prof.dailyChecks = {};
+      if (!prof.dailyChecks[dateStr]) {
+        prof.dailyChecks[dateStr] = { exercises: {}, prehab: {}, meals: {}, habits: {}, prep: {}, weighInDone: false, perfectAwarded: false };
+      }
+      return prof.dailyChecks[dateStr];
+    }
+
+    function getDayCompletionMetrics(dateStr) {
+      const prof = P();
+      const sched = getScheduleForDate(dateStr);
+      const dc = ensureDayChecks(dateStr);
+
+      // Workout ring %
+      let wDone = 0, wTotal = 0;
+      if (sched.isRest) {
+        wDone = 1; wTotal = 1;
+      } else {
+        const wObj = WORKOUT_DB[sched.workoutKey];
+        const exList = prof.homeMode ? wObj.home : wObj.gym;
+        wTotal = exList.length + 1; // +1 for post-workout weigh-in
+        exList.forEach(ex => { if (dc.exercises[ex.id]) wDone++; });
+        if (dc.weighInDone) wDone++;
+      }
+      const wPct = Math.round((wDone / Math.max(1, wTotal)) * 100);
+
+      // Fuel ring %
+      const mTotal = prof.meals.length;
+      let mDone = 0;
+      prof.meals.forEach(m => { if (dc.meals[m.id]) mDone++; });
+      const fPct = Math.round((mDone / Math.max(1, mTotal)) * 100);
+
+      // Habits ring % (5 items: weed, drinks, water, supps, shoulder)
+      const hKeys = ['weed', 'drinks', 'water', 'supps', 'shoulder'];
+      let hDone = 0;
+      hKeys.forEach(k => { if (dc.habits[k]) hDone++; });
+      const hPct = Math.round((hDone / hKeys.length) * 100);
+
+      const overall = Math.round((wPct + fPct + hPct) / 3);
+
+      // Check Perfect Day XP award
+      if (wPct === 100 && fPct === 100 && hPct === 100 && !dc.perfectAwarded) {
+        dc.perfectAwarded = true;
+        addXP(150);
+        fireConfetti();
+        showToast('🏆 PERFECT DAY! +150 XP');
+      }
+
+      return { wPct, fPct, hPct, overall, wDone, wTotal, mDone, mTotal, hDone, hTotal: hKeys.length };
+    }
+
+    // ---------- NAVIGATION ----------
+    window.switchTab = function(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
+      document.getElementById(`tab-${tab}`).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.nav === tab;
+        btn.className = active
+          ? 'nav-btn flex flex-col items-center py-1.5 rounded-xl text-cyanBrand bg-cyan-500/10 transition'
+          : 'nav-btn flex flex-col items-center py-1.5 rounded-xl text-slate-400 hover:text-white transition';
+      });
+      if (tab === 'progress') {
+        setTimeout(() => {
+          renderProgressBodyweightChart();
+          renderProgressExerciseChart();
+          renderWeedChart();
+        }, 60);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      lucide.createIcons();
+    };
+
+    window.openSyncQuickJump = function() {
+      switchTab('fuel');
+      switchFuelSubtab('sync');
+    };
+
+    // ---------- RENDER ALL ----------
+    function renderAll() {
+      renderHeader();
+      renderTodayTab();
+      renderCalendarTab();
+      renderWorkoutsTab();
+      renderFuelTab();
+      renderProgressTab();
+      lucide.createIcons();
+    }
+
+    function renderHeader() {
+      const prof = P();
+      const rank = getRankInfo(prof.xp || 0);
+      document.getElementById('header-subtitle').textContent = `${prof.goal} • ${prof.targetDate}`;
+      document.getElementById('header-avatar').textContent = prof.emoji;
+      document.getElementById('header-profile-label').textContent = `${prof.name} · Lv.${rank.lv}`;
+    }
+
+    // ---------- RENDER TAB 1: TODAY ----------
+    function renderTodayTab() {
+      const prof = P();
+      const todayStr = getLocalDateStr(0);
+      const rank = getRankInfo(prof.xp || 0);
+
+      document.getElementById('today-streak-val').textContent = prof.streak || 0;
+      document.getElementById('today-rank-badge').textContent = `Lv.${rank.lv} ${rank.title}`;
+      document.getElementById('today-xp-text').textContent = `${prof.xp || 0} XP`;
+      document.getElementById('today-xp-next').textContent = `Next: ${rank.nextXp} XP`;
+      document.getElementById('today-xp-bar').style.width = `${rank.pct}%`;
+      document.getElementById('today-shield-badge').innerHTML = prof.freezeAvailable
+        ? `<span>🛡️</span><span>Freeze Ready</span>`
+        : `<span>🛡️</span><span>Freeze Used</span>`;
+
+      // Daily Rings
+      const m = getDayCompletionMetrics(todayStr);
+      document.getElementById('ring-workout').style.strokeDashoffset = 314.16 * (1 - m.wPct / 100);
+      document.getElementById('ring-fuel').style.strokeDashoffset = 238.76 * (1 - m.fPct / 100);
+      document.getElementById('ring-habit').style.strokeDashoffset = 163.36 * (1 - m.hPct / 100);
+      document.getElementById('ring-total-pct').textContent = `${m.overall}%`;
+      document.getElementById('ring-workout-txt').textContent = `${m.wPct}%`;
+      document.getElementById('ring-fuel-txt').textContent = `${m.fPct}%`;
+      document.getElementById('ring-habit-txt').textContent = `${m.hPct}%`;
+      document.getElementById('perfect-day-banner').classList.toggle('hidden', m.overall < 100);
+
+      // Weight Goal Card
+      const sortedW = [...(prof.weights || [])].sort((a, b) => a.date.localeCompare(b.date));
+      const latestW = sortedW.length ? sortedW[sortedW.length - 1].weight : prof.startWeight;
+      const diffTotal = Math.abs(prof.targetWeight - prof.startWeight) || 1;
+      const diffDone = Math.abs(latestW - prof.startWeight);
+      const wPct = Math.min(100, Math.max(4, Math.round((diffDone / diffTotal) * 100)));
+      const rem = Math.abs(prof.targetWeight - latestW);
+
+      document.getElementById('goal-card-kicker').textContent = `${prof.goal} • Target ${prof.targetDate}`;
+      document.getElementById('today-current-weight').textContent = latestW.toFixed(1);
+      document.getElementById('today-target-pill').textContent = `→ ${prof.targetWeight.toFixed(1)} kg`;
+      document.getElementById('today-goal-bar').style.width = `${wPct}%`;
+      document.getElementById('today-start-lbl').textContent = `Start: ${prof.startWeight.toFixed(1)} kg`;
+      document.getElementById('today-rem-lbl').textContent = `${rem.toFixed(1)} kg to go`;
+
+      // Today's Workout Card
+      const sched = getScheduleForDate(todayStr);
+      const wCard = document.getElementById('today-workout-card');
+      if (sched.isRest) {
+        wCard.innerHTML = `
+          <div class="flex items-start justify-between">
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-widest text-amberBrand">${sched.isUnavailable ? 'Unavailable • Freeze Active 🛡️' : 'Recovery Day'}</span>
+              <h3 class="font-display text-base font-black text-white mt-0.5">${sched.label}</h3>
+              <p class="text-xs text-slate-400 mt-0.5">Your rotating split shifted forward cleanly.</p>
+            </div>
+            <span class="text-2xl">🔋</span>
+          </div>
+          <label class="flex items-center justify-between bg-obsidian border border-white/[0.08] rounded-xl px-3 py-2.5 cursor-pointer">
+            <span class="text-xs font-bold text-slate-300">I'm Unavailable Today</span>
+            <input type="checkbox" ${sched.isUnavailable ? 'checked' : ''} onchange="toggleUnavailableDate('${todayStr}')" class="w-4 h-4 accent-amberBrand rounded">
+          </label>
+        `;
+      } else {
+        const wObj = WORKOUT_DB[sched.workoutKey];
+        wCard.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-widest text-cyanBrand">Today's Session • ${sched.workoutKey}</span>
+              <h3 class="font-display text-base font-black text-white mt-0.5">${wObj.title}</h3>
+              <p class="text-xs text-slate-400 mt-0.5">${wObj.estTime} • ${prof.homeMode ? 'Home Mode' : 'Gym Mode'}</p>
+            </div>
+            <button onclick="toggleHomeMode()" class="px-2.5 py-1.5 rounded-xl bg-white/[0.06] border border-white/[0.1] text-[11px] font-bold text-white">
+              ${prof.homeMode ? '🏠 Home' : '🏋️ Gym'}
+            </button>
+          </div>
+          <label class="flex items-center justify-between bg-obsidian border border-white/[0.08] rounded-xl px-3 py-2 cursor-pointer">
+            <span class="text-xs font-semibold text-slate-300">Unavailable Today (Shift + Freeze 🛡️)</span>
+            <input type="checkbox" onchange="toggleUnavailableDate('${todayStr}')" class="w-4 h-4 accent-amberBrand rounded">
+          </label>
+          <button onclick="openTodayWorkout()" class="w-full py-3 rounded-xl bg-gradient-to-r from-cyanBrand to-limeBrand text-obsidian font-display font-black text-xs shadow-lg active:scale-95 transition">
+            Start / Log Workout →
+          </button>
+        `;
+      }
+
+      // Quick Fuel & Weed Cards
+      const macros = getMacroTotalsForDate(todayStr);
+      document.getElementById('today-quick-kcal').textContent = macros.kcal.toLocaleString();
+      document.getElementById('today-quick-pro').textContent = `${macros.p} / ${prof.macroTargets.p}g protein`;
+
+      const h = (prof.habits || {})[todayStr];
+      document.getElementById('today-quick-weed').textContent = !h || h.weedStatus === 'free' ? 'Smoke-Free ✓' : (h.weedStatus === 'light' ? 'Light' : 'Moderate');
+      document.getElementById('today-quick-streak').textContent = `Streak: ${getSmokeFreeStreak()} days`;
+    }
+
+    window.openTodayWorkout = function() {
+      selectedDate = getLocalDateStr(0);
+      switchTab('workouts');
+      renderWorkoutsTab();
+    };
+
+    window.toggleUnavailableDate = function(dateStr) {
+      const prof = P();
+      if (!prof.unavailableDates) prof.unavailableDates = [];
+      const idx = prof.unavailableDates.indexOf(dateStr);
+      if (idx > -1) {
+        prof.unavailableDates.splice(idx, 1);
+        showToast('Day restored to schedule');
+      } else {
+        prof.unavailableDates.push(dateStr);
+        prof.freezeAvailable = false;
+        showToast('Marked Unavailable — Schedule shifted & Streak Frozen 🛡️');
+      }
+      saveStore();
+      renderAll();
+    };
+
+    window.toggleHomeMode = function() {
+      P().homeMode = !P().homeMode;
+      saveStore();
+      renderAll();
+      showToast(P().homeMode ? 'Switched to Home Bodyweight Mode' : 'Switched to Full Gym Mode');
+    };
+
+    // ---------- RENDER TAB 2: CALENDAR & NESTED DROPDOWN CHECKLISTS ----------
+    window.changeCalendarMonth = function(delta) {
+      calViewMonth += delta;
+      if (calViewMonth < 0) { calViewMonth = 11; calViewYear--; }
+      if (calViewMonth > 11) { calViewMonth = 0; calViewYear++; }
+      renderCalendarTab();
+    };
+
+    window.jumpCalendarToToday = function() {
+      const now = new Date();
+      calViewYear = now.getFullYear();
+      calViewMonth = now.getMonth();
+      selectedDate = getLocalDateStr(0);
+      renderCalendarTab();
+    };
+
+    window.selectCalDate = function(dateStr) {
+      selectedDate = dateStr;
+      renderCalendarTab();
+      renderWorkoutsTab();
+    };
+
+    function renderCalendarTab() {
+      const monthNames = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+      document.getElementById('cal-month-title').textContent = `${monthNames[calViewMonth]} ${calViewYear}`;
+
+      const firstDay = new Date(calViewYear, calViewMonth, 1);
+      const startPad = (firstDay.getDay() + 6) % 7; // Mon=0
+      const daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
+      const todayStr = getLocalDateStr(0);
+
+      let gridHtml = '';
+      for (let i = 0; i < startPad; i++) gridHtml += `<div></div>`;
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dStr = `${calViewYear}-${String(calViewMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const sched = getScheduleForDate(dStr);
+        const metrics = getDayCompletionMetrics(dStr);
+        const isSel = dStr === selectedDate;
+        const isToday = dStr === todayStr;
+
+        const dotColor = sched.color === 'cyan' ? 'bg-cyanBrand text-obsidian'
+          : sched.color === 'violet' ? 'bg-violetBrand text-obsidian'
+          : sched.color === 'lime' ? 'bg-limeBrand text-obsidian'
+          : sched.color === 'amber' ? 'bg-amberBrand text-obsidian'
+          : 'bg-slate-700 text-slate-300';
+
+        gridHtml += `
+          <button onclick="selectCalDate('${dStr}')" class="relative flex flex-col items-center justify-center py-1.5 rounded-xl border transition active:scale-95 ${isSel ? 'bg-cyan-500/20 border-cyanBrand shadow-md' : isToday ? 'bg-white/[0.06] border-white/30' : 'bg-obsidian/60 border-white/[0.05] hover:border-white/20'}">
+            <span class="text-[11px] font-bold tabular ${isSel ? 'text-white' : 'text-slate-300'}">${day}</span>
+            <span class="mt-0.5 px-1.5 py-0.2 rounded text-[8px] font-black ${dotColor}">${sched.short}</span>
+            ${metrics.overall > 0 ? `<span class="w-1.5 h-1.5 rounded-full mt-0.5 ${metrics.overall === 100 ? 'bg-limeBrand' : 'bg-cyanBrand/70'}"></span>` : '<span class="w-1.5 h-1.5 mt-0.5"></span>'}
+          </button>
+        `;
+      }
+      document.getElementById('cal-month-grid').innerHTML = gridHtml;
+
+      // Render Daily Command Center for selectedDate
+      renderDailyCommandCenter(selectedDate);
+    }
+
+    window.toggleAccordion = function(key) {
+      openAccordions[key] = !openAccordions[key];
+      renderDailyCommandCenter(selectedDate);
+      lucide.createIcons();
+    };
+
+    function renderDailyCommandCenter(dateStr) {
+      const prof = P();
+      const sched = getScheduleForDate(dateStr);
+      const dc = ensureDayChecks(dateStr);
+      const metrics = getDayCompletionMetrics(dateStr);
+      const wObj = !sched.isRest ? WORKOUT_DB[sched.workoutKey] : null;
+      const exList = wObj ? (prof.homeMode ? wObj.home : wObj.gym) : [];
+
+      // Prep count
+      const prepItems = [
+        { id: 'lunch', label: 'Work Lunch Packed (Fridge/Microwave Ready)' },
+        { id: 'snack', label: 'High-Protein Snack Prepped' },
+        { id: 'steps', label: '8,000+ Steps / Active Work Shift' }
+      ];
+      const prepDone = prepItems.filter(p => dc.prep[p.id]).length;
+
+      const fd = (prof.familyDinners || {})[dateStr];
+      const hLog = (prof.habits || {})[dateStr] || { weedStatus: 'free', drinks: 0 };
+
+      const container = document.getElementById('cal-daily-command');
+      container.innerHTML = `
+        <!-- Command Header -->
+        <div class="glass-card rounded-2xl p-4 space-y-3">
+          <div class="flex items-start justify-between">
+            <div>
+              <p class="text-[10px] font-bold uppercase tracking-widest text-cyanBrand">${formatPrettyDate(dateStr)}</p>
+              <h3 class="font-display text-base font-black text-white">${wObj ? wObj.title : sched.label}</h3>
+            </div>
+            <span class="text-xs font-black text-limeBrand tabular">${metrics.overall}% Done</span>
+          </div>
+          <div class="w-full h-2 bg-obsidian rounded-full overflow-hidden border border-white/[0.06]">
+            <div class="h-full bg-gradient-to-r from-cyanBrand to-limeBrand rounded-full transition-all duration-300" style="width:${metrics.overall}%"></div>
+          </div>
+          <button onclick="toggleUnavailableDate('${dateStr}')" class="w-full py-2.5 px-3 rounded-xl text-xs font-extrabold border transition active:scale-95 flex items-center justify-center gap-2 ${sched.isUnavailable ? 'bg-amber-500/20 border-amberBrand text-amber-300' : 'bg-obsidian border-white/[0.1] text-slate-300 hover:border-amberBrand'}">
+            <span>🛡️</span>
+            <span>${sched.isUnavailable ? 'Marked Unavailable (Tap to Restore)' : "I'm Unavailable This Day (Shift Schedule)"}</span>
+          </button>
+        </div>
+
+        <!-- 1. WORKOUT MASTER CHECKLIST DROPDOWN -->
+        <div class="glass-card rounded-2xl overflow-hidden">
+          <div class="p-3.5 flex items-center justify-between gap-2 cursor-pointer" onclick="toggleAccordion('workout')">
+            <div class="flex items-center gap-2.5">
+              <input type="checkbox" ${metrics.wPct === 100 ? 'checked' : ''} onclick="event.stopPropagation(); toggleMasterWorkout('${dateStr}')" class="w-4 h-4 accent-cyanBrand rounded">
+              <div>
+                <p class="text-xs font-extrabold text-white">1. Workout Checklist</p>
+                <p class="text-[10px] text-cyanBrand font-semibold tabular">${sched.isRest ? 'Rest / Recovery Day' : `${metrics.wDone}/${metrics.wTotal} Completed`}</p>
+              </div>
+            </div>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 transition-transform ${openAccordions.workout ? 'rotate-180' : ''}"></i>
+          </div>
+          <div class="accordion-body ${openAccordions.workout ? 'open' : ''}">
+            <div class="accordion-inner px-3.5 pb-3.5 space-y-2 border-t border-white/[0.06] pt-2.5">
+              ${sched.isRest ? `<p class="text-xs text-slate-400">No lifting scheduled today. Focus on meals, hydration, and recovery.</p>` : `
+                ${wObj.isPush ? `
+                  <div class="bg-amber-500/10 border border-amber-500/25 rounded-xl p-2.5 space-y-1.5">
+                    <p class="text-[10px] font-extrabold text-amber-300">🛡️ Shoulder Prehab Warm-up</p>
+                    ${SHOULDER_PREHAB.map(p => `
+                      <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+                        <input type="checkbox" ${dc.prehab[p.id] ? 'checked' : ''} onchange="toggleSubCheck('${dateStr}','prehab','${p.id}')" class="w-3.5 h-3.5 accent-amberBrand rounded">
+                        <span class="${dc.prehab[p.id] ? 'line-through text-slate-500' : ''}">${p.name}</span>
+                      </label>
+                    `).join('')}
+                  </div>
+                ` : ''}
+                ${exList.map(ex => `
+                  <div class="flex items-center justify-between gap-2 bg-obsidian/70 border border-white/[0.06] rounded-xl px-3 py-2">
+                    <label class="flex items-center gap-2.5 flex-1 cursor-pointer">
+                      <input type="checkbox" ${dc.exercises[ex.id] ? 'checked' : ''} onchange="toggleSubCheck('${dateStr}','exercises','${ex.id}')" class="w-4 h-4 accent-cyanBrand rounded">
+                      <span class="text-xs font-semibold ${dc.exercises[ex.id] ? 'line-through text-slate-500' : 'text-slate-200'}">${ex.name}</span>
+                    </label>
+                    <button onclick="openExerciseModal('${sched.workoutKey}','${ex.id}','${dateStr}')" class="shrink-0 px-2.5 py-1 rounded-lg bg-cyanBrand/15 text-cyanBrand text-[10px] font-extrabold">Log Sets</button>
+                  </div>
+                `).join('')}
+                <label class="flex items-center justify-between bg-obsidian/70 border border-limeBrand/25 rounded-xl px-3 py-2 cursor-pointer">
+                  <div class="flex items-center gap-2.5">
+                    <input type="checkbox" ${dc.weighInDone ? 'checked' : ''} onchange="toggleWeighInCheck('${dateStr}')" class="w-4 h-4 accent-limeBrand rounded">
+                    <span class="text-xs font-bold text-limeBrand">Post-Workout Weigh-In</span>
+                  </div>
+                  <button onclick="event.preventDefault(); openQuickWeightModal()" class="text-[10px] font-bold text-white underline">Enter kg</button>
+                </label>
+              `}
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. NUTRITION & FUEL MASTER CHECKLIST DROPDOWN -->
+        <div class="glass-card rounded-2xl overflow-hidden">
+          <div class="p-3.5 flex items-center justify-between gap-2 cursor-pointer" onclick="toggleAccordion('fuel')">
+            <div class="flex items-center gap-2.5">
+              <input type="checkbox" ${metrics.fPct === 100 ? 'checked' : ''} onclick="event.stopPropagation(); toggleMasterFuel('${dateStr}')" class="w-4 h-4 accent-amberBrand rounded">
+              <div>
+                <p class="text-xs font-extrabold text-white">2. Nutrition &amp; Fuel Checklist</p>
+                <p class="text-[10px] text-amberBrand font-semibold tabular">${metrics.mDone}/${metrics.mTotal} Meals Eaten</p>
+              </div>
+            </div>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 transition-transform ${openAccordions.fuel ? 'rotate-180' : ''}"></i>
+          </div>
+          <div class="accordion-body ${openAccordions.fuel ? 'open' : ''}">
+            <div class="accordion-inner px-3.5 pb-3.5 space-y-2 border-t border-white/[0.06] pt-2.5">
+              ${prof.meals.map(m => {
+                const name = (m.isFamilyDinner && fd) ? fd.name : m.name;
+                const kcal = (m.isFamilyDinner && fd) ? fd.kcal : m.kcal;
+                const pro = (m.isFamilyDinner && fd) ? fd.p : m.p;
+                return `
+                  <div class="flex items-center justify-between gap-2 bg-obsidian/70 border border-white/[0.06] rounded-xl px-3 py-2">
+                    <label class="flex items-center gap-2.5 flex-1 cursor-pointer">
+                      <input type="checkbox" ${dc.meals[m.id] ? 'checked' : ''} onchange="toggleSubCheck('${dateStr}','meals','${m.id}')" class="w-4 h-4 accent-amberBrand rounded">
+                      <div>
+                        <p class="text-xs font-semibold ${dc.meals[m.id] ? 'line-through text-slate-500' : 'text-slate-200'}">${name}</p>
+                        <p class="text-[10px] text-amberBrand tabular">${kcal} kcal · ${pro}g P</p>
+                      </div>
+                    </label>
+                    ${m.isFamilyDinner ? `<button onclick="openFamilyDinnerModal('${dateStr}')" class="px-2 py-1 rounded-lg bg-amberBrand/15 text-amberBrand text-[10px] font-bold">Edit</button>` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. HABITS & RECOVERY MASTER CHECKLIST DROPDOWN -->
+        <div class="glass-card rounded-2xl overflow-hidden">
+          <div class="p-3.5 flex items-center justify-between gap-2 cursor-pointer" onclick="toggleAccordion('habits')">
+            <div class="flex items-center gap-2.5">
+              <input type="checkbox" ${metrics.hPct === 100 ? 'checked' : ''} onclick="event.stopPropagation(); toggleMasterHabits('${dateStr}')" class="w-4 h-4 accent-limeBrand rounded">
+              <div>
+                <p class="text-xs font-extrabold text-white">3. Habits &amp; Recovery Checklist</p>
+                <p class="text-[10px] text-limeBrand font-semibold tabular">${metrics.hDone}/${metrics.hTotal} Completed</p>
+              </div>
+            </div>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 transition-transform ${openAccordions.habits ? 'rotate-180' : ''}"></i>
+          </div>
+          <div class="accordion-body ${openAccordions.habits ? 'open' : ''}">
+            <div class="accordion-inner px-3.5 pb-3.5 space-y-2 border-t border-white/[0.06] pt-2.5">
+              ${[
+                { id: 'weed', label: `🌿 Weed Cutback (${hLog.weedStatus === 'free' ? 'Smoke-Free' : hLog.weedStatus})` },
+                { id: 'drinks', label: `🍺 Drinking Check-in (${hLog.drinks || 0} drinks)` },
+                { id: 'water', label: '💧 Hydration Target (3.5L Water)' },
+                { id: 'supps', label: '💊 Daily Supplements / Creatine' },
+                { id: 'shoulder', label: '🛡️ Shoulder Comfort Check-In' }
+              ].map(h => `
+                <label class="flex items-center gap-2.5 bg-obsidian/70 border border-white/[0.06] rounded-xl px-3 py-2 cursor-pointer">
+                  <input type="checkbox" ${dc.habits[h.id] ? 'checked' : ''} onchange="toggleSubCheck('${dateStr}','habits','${h.id}')" class="w-4 h-4 accent-limeBrand rounded">
+                  <span class="text-xs font-semibold ${dc.habits[h.id] ? 'line-through text-slate-500' : 'text-slate-200'}">${h.label}</span>
+                </label>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. PREP & LIFE MASTER CHECKLIST DROPDOWN -->
+        <div class="glass-card rounded-2xl overflow-hidden">
+          <div class="p-3.5 flex items-center justify-between gap-2 cursor-pointer" onclick="toggleAccordion('prep')">
+            <div class="flex items-center gap-2.5">
+              <input type="checkbox" ${prepDone === prepItems.length ? 'checked' : ''} onclick="event.stopPropagation(); toggleMasterPrep('${dateStr}')" class="w-4 h-4 accent-violetBrand rounded">
+              <div>
+                <p class="text-xs font-extrabold text-white">4. Prep &amp; Life Checklist</p>
+                <p class="text-[10px] text-violetBrand font-semibold tabular">${prepDone}/${prepItems.length} Completed</p>
+              </div>
+            </div>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 transition-transform ${openAccordions.prep ? 'rotate-180' : ''}"></i>
+          </div>
+          <div class="accordion-body ${openAccordions.prep ? 'open' : ''}">
+            <div class="accordion-inner px-3.5 pb-3.5 space-y-2 border-t border-white/[0.06] pt-2.5">
+              ${prepItems.map(p => `
+                <label class="flex items-center gap-2.5 bg-obsidian/70 border border-white/[0.06] rounded-xl px-3 py-2 cursor-pointer">
+                  <input type="checkbox" ${dc.prep[p.id] ? 'checked' : ''} onchange="toggleSubCheck('${dateStr}','prep','${p.id}')" class="w-4 h-4 accent-violetBrand rounded">
+                  <span class="text-xs font-semibold ${dc.prep[p.id] ? 'line-through text-slate-500' : 'text-slate-200'}">${p.label}</span>
+                </label>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    window.toggleSubCheck = function(dateStr, group, id) {
+      const dc = ensureDayChecks(dateStr);
+      dc[group][id] = !dc[group][id];
+      if (dc[group][id]) addXP(10);
+      saveStore();
+      renderAll();
+    };
+    window.toggleWeighInCheck = function(dateStr) {
+      const dc = ensureDayChecks(dateStr);
+      dc.weighInDone = !dc.weighInDone;
+      if (dc.weighInDone) addXP(10);
+      saveStore();
+      renderAll();
+    };
+    window.toggleMasterWorkout = function(dateStr) {
+      const sched = getScheduleForDate(dateStr);
+      if (sched.isRest) return;
+      const dc = ensureDayChecks(dateStr);
+      const exList = P().homeMode ? WORKOUT_DB[sched.workoutKey].home : WORKOUT_DB[sched.workoutKey].gym;
+      const allDone = exList.every(ex => dc.exercises[ex.id]) && dc.weighInDone;
+      exList.forEach(ex => dc.exercises[ex.id] = !allDone);
+      dc.weighInDone = !allDone;
+      saveStore();
+      renderAll();
+    };
+    window.toggleMasterFuel = function(dateStr) {
+      const dc = ensureDayChecks(dateStr);
+      const allDone = P().meals.every(m => dc.meals[m.id]);
+      P().meals.forEach(m => dc.meals[m.id] = !allDone);
+      saveStore();
+      renderAll();
+    };
+    window.toggleMasterHabits = function(dateStr) {
+      const dc = ensureDayChecks(dateStr);
+      const keys = ['weed', 'drinks', 'water', 'supps', 'shoulder'];
+      const allDone = keys.every(k => dc.habits[k]);
+      keys.forEach(k => dc.habits[k] = !allDone);
+      saveStore();
+      renderAll();
+    };
+    window.toggleMasterPrep = function(dateStr) {
+      const dc = ensureDayChecks(dateStr);
+      const keys = ['lunch', 'snack', 'steps'];
+      const allDone = keys.every(k => dc.prep[k]);
+      keys.forEach(k => dc.prep[k] = !allDone);
+      saveStore();
+      renderAll();
+    };
+
+    // ---------- RENDER TAB 3: WORKOUTS ----------
+    function renderWorkoutsTab() {
+      const prof = P();
+      const sched = getScheduleForDate(selectedDate);
+      const dc = ensureDayChecks(selectedDate);
+      const heroEl = document.getElementById('workout-hero-container');
+      const prehabEl = document.getElementById('workout-prehab-container');
+      const listEl = document.getElementById('workout-exercises-container');
+      const finishEl = document.getElementById('workout-finish-container');
+
+      if (sched.isRest) {
+        heroEl.innerHTML = `
+          <div class="rounded-3xl p-5 bg-gradient-to-br from-slate-800 to-slate-900 border border-white/[0.1] space-y-3">
+            <div class="flex justify-between items-start">
+              <div>
+                <p class="text-[10px] font-bold uppercase tracking-widest text-amberBrand">${formatPrettyDate(selectedDate)}</p>
+                <h2 class="font-display text-xl font-black text-white mt-0.5">${sched.label}</h2>
+              </div>
+              <span class="text-3xl">🔋</span>
+            </div>
+            <p class="text-xs text-slate-300">Active recovery day. Hit your 4,000 kcal target and get quality sleep so you come back stronger.</p>
+            <button onclick="toggleUnavailableDate('${selectedDate}')" class="w-full py-2.5 rounded-xl bg-white/[0.08] text-xs font-bold text-white">
+              ${sched.isUnavailable ? 'Restore Day to Schedule' : 'Mark Unavailable'}
+            </button>
+          </div>
+        `;
+        prehabEl.innerHTML = '';
+        listEl.innerHTML = '';
+        finishEl.innerHTML = '';
+        return;
+      }
+
+      const wObj = WORKOUT_DB[sched.workoutKey];
+      const exList = prof.homeMode ? wObj.home : wObj.gym;
+
+      // Live total volume lifted for selectedDate
+      let totalVol = 0, doneCount = 0;
+      exList.forEach(ex => {
+        if (dc.exercises[ex.id]) doneCount++;
+        const logs = (prof.workoutLogs || {})[ex.id] || [];
+        const todayLog = logs.find(l => l.date === selectedDate);
+        if (todayLog) totalVol += (todayLog.volume || 0);
+      });
+      const pct = Math.round((doneCount / Math.max(1, exList.length)) * 100);
+
+      const grad = wObj.color === 'cyan' ? 'from-cyan-500/25 via-sky-500/10 to-surface border-cyanBrand/40'
+        : wObj.color === 'violet' ? 'from-violet-500/25 via-purple-500/10 to-surface border-violetBrand/40'
+        : 'from-lime-500/25 via-emerald-500/10 to-surface border-limeBrand/40';
+
+      heroEl.innerHTML = `
+        <div class="rounded-3xl p-4 bg-gradient-to-br ${grad} border space-y-3 shadow-xl">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <p class="text-[10px] font-extrabold uppercase tracking-widest text-slate-300">${formatPrettyDate(selectedDate)} • ${sched.workoutKey}</p>
+              <h2 class="font-display text-lg font-black text-white mt-0.5 leading-tight">${wObj.title}</h2>
+            </div>
+            <button onclick="toggleHomeMode()" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-obsidian/70 border border-white/[0.12] text-[11px] font-extrabold text-white">
+              ${prof.homeMode ? '🏠 Home' : '🏋️ Gym'}
+            </button>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            ${wObj.muscles.map(m => `<span class="px-2 py-0.5 rounded-full bg-obsidian/60 border border-white/[0.08] text-[10px] font-bold text-slate-200">${m}</span>`).join('')}
+            <span class="px-2 py-0.5 rounded-full bg-obsidian/60 border border-white/[0.08] text-[10px] font-bold text-cyanBrand">⏱ ${wObj.estTime}</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <div class="bg-obsidian/60 rounded-xl p-2.5 border border-white/[0.06]">
+              <p class="text-[10px] text-slate-400 font-semibold">Live Volume Lifted</p>
+              <p class="font-display text-base font-black text-white tabular">${totalVol.toLocaleString()} kg</p>
+            </div>
+            <div class="bg-obsidian/60 rounded-xl p-2.5 border border-white/[0.06]">
+              <p class="text-[10px] text-slate-400 font-semibold">Completion</p>
+              <p class="font-display text-base font-black text-limeBrand tabular">${doneCount}/${exList.length} (${pct}%)</p>
+            </div>
+          </div>
+          <button onclick="toggleUnavailableDate('${selectedDate}')" class="w-full py-2 rounded-xl bg-obsidian/60 hover:bg-obsidian border border-white/[0.1] text-[11px] font-bold text-amber-300 transition">
+            🛡️ Shift Day / Mark Unavailable
+          </button>
+        </div>
+      `;
+
+      // Prehab card on Push days
+      prehabEl.innerHTML = wObj.isPush ? `
+        <details class="glass-card rounded-2xl p-3.5 border-amberBrand/30">
+          <summary class="text-xs font-extrabold text-amber-300 cursor-pointer flex items-center justify-between">
+            <span>🛡️ Shoulder Prehab Warm-Up (Push Day)</span>
+            <span class="text-[10px] underline">Expand</span>
+          </summary>
+          <div class="mt-2.5 space-y-2">
+            ${SHOULDER_PREHAB.map(p => `
+              <label class="flex items-start gap-2.5 bg-obsidian/70 rounded-xl p-2.5 border border-white/[0.06] cursor-pointer">
+                <input type="checkbox" ${dc.prehab[p.id] ? 'checked' : ''} onchange="toggleSubCheck('${selectedDate}','prehab','${p.id}')" class="mt-0.5 w-4 h-4 accent-amberBrand rounded">
+                <div>
+                  <p class="text-xs font-bold text-white ${dc.prehab[p.id] ? 'line-through text-slate-500' : ''}">${p.name}</p>
+                  <p class="text-[10px] text-slate-400">${p.detail}</p>
+                </div>
+              </label>
+            `).join('')}
+          </div>
+        </details>
+      ` : '';
+
+      // Exercise Cards
+      listEl.innerHTML = exList.map(ex => {
+        const logs = (prof.workoutLogs || {})[ex.id] || [];
+        const lastLog = logs.length ? logs[logs.length - 1] : null;
+        const isDone = !!dc.exercises[ex.id];
+        const beatText = lastLog ? `Beat: ${lastLog.topWeight}kg × ${lastLog.sets[0]?.r || 8}` : 'First Session';
+
+        return `
+          <div onclick="openExerciseModal('${sched.workoutKey}','${ex.id}','${selectedDate}')" class="glass-card hover:bg-surfaceLight rounded-2xl p-3.5 cursor-pointer transition active:scale-[0.98] ${isDone ? 'border-limeBrand/50' : ''}">
+            <div class="flex items-start justify-between gap-2.5">
+              <div class="flex items-start gap-3">
+                <div class="w-9 h-9 rounded-xl ${isDone ? 'bg-limeBrand/20 text-limeBrand' : 'bg-cyanBrand/15 text-cyanBrand'} flex items-center justify-center shrink-0 mt-0.5">
+                  <i data-lucide="${isDone ? 'check-circle-2' : 'dumbbell'}" class="w-4 h-4"></i>
+                </div>
+                <div class="space-y-1">
+                  ${ex.shoulderRebuild ? `<span class="inline-block px-2 py-0.5 rounded-md text-[9px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/35">⚠️ Shoulder Rebuild — Start Light</span>` : ''}
+                  <h4 class="text-sm font-extrabold text-white leading-snug">${ex.name}</h4>
+                  <p class="text-[11px] text-slate-400 tabular">${ex.sets} × ${ex.reps} · Tempo ${ex.tempo} · RIR ${ex.rir}</p>
+                  <span class="inline-block px-2 py-0.5 rounded-full bg-white/[0.06] text-[10px] font-bold text-cyan-300 tabular">🎯 ${beatText}</span>
+                </div>
+              </div>
+              <span class="shrink-0 text-xs font-extrabold ${isDone ? 'text-limeBrand' : 'text-slate-400'}">${isDone ? 'Done' : 'Log →'}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Post-Workout Finish & Weigh-In Card
+      finishEl.innerHTML = `
+        <div class="glass-card rounded-2xl p-4 border-limeBrand/30 space-y-3">
+          <h4 class="font-display text-sm font-black text-white">⚖️ Finish Workout &amp; Post-Workout Weigh-In</h4>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[10px] font-bold text-slate-400">Body Weight (kg)</label>
+              <input type="number" step="0.1" id="pw-weight" placeholder="e.g. 86.2" class="w-full mt-1 bg-obsidian border border-white/[0.1] rounded-xl px-3 py-2 text-xs font-bold text-white tabular">
+            </div>
+            <div>
+              <label class="text-[10px] font-bold text-slate-400">Shoulder Comfort (1-5)</label>
+              <div class="flex gap-1 mt-1">
+                ${[1,2,3,4,5].map(n => `<button onclick="setComfort(${n})" id="cmf-${n}" class="flex-1 py-2 rounded-lg text-xs font-extrabold border ${n === postWorkoutComfort ? 'bg-amberBrand text-obsidian border-amberBrand' : 'bg-obsidian text-slate-400 border-white/[0.1]'}">${n}</button>`).join('')}
+              </div>
+            </div>
+          </div>
+          <button onclick="finishWorkoutSession('${selectedDate}')" class="w-full py-3 rounded-xl bg-gradient-to-r from-limeBrand to-cyanBrand text-obsidian font-display font-black text-xs shadow-lg active:scale-95 transition">
+            Finish Workout (+100 XP) 🏆
+          </button>
+        </div>
+      `;
+    }
+
+    window.setComfort = function(n) {
+      postWorkoutComfort = n;
+      for (let i = 1; i <= 5; i++) {
+        const b = document.getElementById(`cmf-${i}`);
+        if (b) b.className = i === n
+          ? 'flex-1 py-2 rounded-lg text-xs font-extrabold border bg-amberBrand text-obsidian border-amberBrand'
+          : 'flex-1 py-2 rounded-lg text-xs font-extrabold border bg-obsidian text-slate-400 border-white/[0.1]';
+      }
+    };
+
+    window.finishWorkoutSession = function(dateStr) {
+      const prof = P();
+      const wVal = parseFloat(document.getElementById('pw-weight').value);
+      const dc = ensureDayChecks(dateStr);
+      if (!isNaN(wVal) && wVal > 35 && wVal < 220) {
+        upsertWeight(dateStr, wVal);
+        dc.weighInDone = true;
+      }
+      if (!prof.shoulderRatings) prof.shoulderRatings = [];
+      prof.shoulderRatings.push(postWorkoutComfort);
+      dc.habits.shoulder = true;
+      prof.streak = (prof.streak || 0) + 1;
+      addXP(100);
+      saveStore();
+      fireConfetti();
+      document.getElementById('wd-summary').textContent = `Logged ${!isNaN(wVal) ? wVal.toFixed(1) + ' kg weigh-in, ' : ''}Shoulder Comfort ${postWorkoutComfort}/5. Streak is now ${prof.streak} days!`;
+      document.getElementById('workout-done-modal').classList.remove('hidden');
+      renderAll();
+    };
+
+    // ---------- EXERCISE LOGGER MODAL ----------
+    window.openExerciseModal = function(workoutKey, exId, dateStr) {
+      selectedDate = dateStr || selectedDate;
+      const wObj = WORKOUT_DB[workoutKey];
+      const list = P().homeMode ? wObj.home : wObj.gym;
+      const ex = list.find(e => e.id === exId);
+      if (!ex) return;
+
+      activeModalEx = ex;
+      document.getElementById('exm-name').textContent = ex.name;
+      document.getElementById('exm-meta').textContent = `${ex.sets} × ${ex.reps} · Tempo ${ex.tempo} · Target RIR ${ex.rir}`;
+      document.getElementById('exm-cues').textContent = ex.cues;
+      document.getElementById('exm-badge').innerHTML = ex.shoulderRebuild
+        ? `<span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/35">⚠️ Shoulder Rebuild — Start Light</span>`
+        : '';
+      document.getElementById('exm-pr-banner').classList.add('hidden');
+
+      const logs = (P().workoutLogs || {})[ex.id] || [];
+      const last = logs.length ? logs[logs.length - 1] : null;
+      activeModalSets = last
+        ? last.sets.map(s => ({ w: s.w, r: s.r, rir: s.rir ?? 2, done: false }))
+        : Array.from({ length: ex.sets }, () => ({ w: '', r: '', rir: 2, done: false }));
+
+      renderModalSetsList();
+      renderModalExChart();
+      document.getElementById('exercise-modal').classList.remove('hidden');
+    };
+
+    window.closeExerciseModal = function() {
+      document.getElementById('exercise-modal').classList.add('hidden');
+      stopTimer();
+    };
+
+    function renderModalSetsList() {
+      document.getElementById('exm-sets-list').innerHTML = activeModalSets.map((s, i) => `
+        <div class="grid grid-cols-12 gap-1.5 items-center">
+          <div class="col-span-1 text-center text-xs font-bold text-slate-400 tabular">${i + 1}</div>
+          <div class="col-span-4"><input type="number" step="0.5" value="${s.w}" onchange="updModalSet(${i},'w',this.value)" placeholder="kg" class="w-full bg-obsidian border border-white/[0.1] rounded-lg px-2 py-2 text-xs font-bold text-white tabular"></div>
+          <div class="col-span-3"><input type="number" value="${s.r}" onchange="updModalSet(${i},'r',this.value)" placeholder="reps" class="w-full bg-obsidian border border-white/[0.1] rounded-lg px-2 py-2 text-xs font-bold text-white tabular"></div>
+          <div class="col-span-2"><input type="number" value="${s.rir}" onchange="updModalSet(${i},'rir',this.value)" placeholder="RIR" class="w-full bg-obsidian border border-white/[0.1] rounded-lg px-2 py-2 text-xs font-bold text-white tabular"></div>
+          <div class="col-span-2 flex justify-center">
+            <button onclick="checkModalSet(${i})" class="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-xs transition active:scale-90 ${s.done ? 'bg-limeBrand text-obsidian' : 'bg-white/[0.08] text-slate-400'}">✓</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.updModalSet = function(i, k, v) { activeModalSets[i][k] = v; };
+    window.checkModalSet = function(i) {
+      activeModalSets[i].done = !activeModalSets[i].done;
+      renderModalSetsList();
+      if (activeModalSets[i].done) {
+        setTimerPreset(90);
+        startTimer();
+      }
+    };
+    window.addModalSetRow = function() {
+      const last = activeModalSets[activeModalSets.length - 1] || { w: '', r: '', rir: 2 };
+      activeModalSets.push({ w: last.w, r: last.r, rir: last.rir, done: false });
+      renderModalSetsList();
+    };
+
+    window.saveExerciseModalLog = function() {
+      if (!activeModalEx) return;
+      const valid = activeModalSets
+        .map(s => ({ w: parseFloat(s.w) || 0, r: parseInt(s.r) || 0, rir: parseInt(s.rir) || 0 }))
+        .filter(s => s.r > 0);
+      if (!valid.length) { showToast('Enter at least 1 set'); return; }
+
+      const topWeight = Math.max(...valid.map(s => s.w));
+      const est1RM = Math.round(Math.max(...valid.map(s => s.w * (1 + s.r / 30))) * 10) / 10;
+      const volume = Math.round(valid.reduce((acc, s) => acc + s.w * s.r, 0));
+
+      const prof = P();
+      if (!prof.workoutLogs) prof.workoutLogs = {};
+      if (!prof.workoutLogs[activeModalEx.id]) prof.workoutLogs[activeModalEx.id] = [];
+
+      const logs = prof.workoutLogs[activeModalEx.id];
+      const prevBest1RM = logs.length ? Math.max(...logs.map(l => l.est1RM || 0)) : 0;
+      const isPR = prevBest1RM > 0 && est1RM > prevBest1RM;
+
+      const idx = logs.findIndex(l => l.date === selectedDate);
+      const entry = { date: selectedDate, sets: valid, topWeight, est1RM, volume };
+      if (idx > -1) logs[idx] = entry; else logs.push(entry);
+      logs.sort((a, b) => a.date.localeCompare(b.date));
+
+      const dc = ensureDayChecks(selectedDate);
+      dc.exercises[activeModalEx.id] = true;
+      addXP(25);
+      saveStore();
+
+      if (isPR) {
+        document.getElementById('exm-pr-banner').classList.remove('hidden');
+        fireConfetti();
+        showToast('🏆 NEW PR! Est 1RM: ' + est1RM + ' kg');
+      } else {
+        showToast('Exercise saved (+25 XP)');
+      }
+      renderAll();
+      setTimeout(() => closeExerciseModal(), isPR ? 1100 : 200);
+    };
+
+    // Plate Calculator
+    window.calcPlates = function() {
+      const target = parseFloat(document.getElementById('plate-calc-input').value);
+      const out = document.getElementById('plate-calc-out');
+      if (isNaN(target) || target < 20) { out.textContent = 'Min 20 kg (empty bar).'; return; }
+      let rem = (target - 20) / 2;
+      const plates = [25, 20, 15, 10, 5, 2.5, 1.25];
+      const res = [];
+      plates.forEach(p => {
+        const cnt = Math.floor(rem / p);
+        if (cnt > 0) { res.push(`${cnt}×${p}kg`); rem = Math.round((rem - cnt * p) * 100) / 100; }
+      });
+      out.textContent = res.length ? `Per side: ${res.join(', ')}` : 'Empty 20kg bar';
+    };
+
+    // Circular Rest Timer
+    function updateTimerVisual() {
+      const m = String(Math.floor(timerLeft / 60)).padStart(2, '0');
+      const s = String(timerLeft % 60).padStart(2, '0');
+      document.getElementById('timer-text').textContent = `${m}:${s}`;
+      const offset = 169.65 * (1 - timerLeft / Math.max(1, timerTotal));
+      document.getElementById('timer-ring').style.strokeDashoffset = offset;
+    }
+    window.setTimerPreset = function(sec) { stopTimer(); timerTotal = sec; timerLeft = sec; updateTimerVisual(); };
+    window.adjustTimer = function(delta) { timerLeft = Math.max(0, timerLeft + delta); timerTotal = Math.max(timerTotal, timerLeft); updateTimerVisual(); };
+    function startTimer() {
+      stopTimer();
+      timerOn = true;
+      document.getElementById('timer-toggle-btn').textContent = 'Pause';
+      timerInt = setInterval(() => {
+        if (timerLeft > 0) { timerLeft--; updateTimerVisual(); }
+        else { stopTimer(); showToast('⏱ Rest done — next set!'); }
+      }, 1000);
+    }
+    function stopTimer() {
+      timerOn = false;
+      clearInterval(timerInt);
+      const b = document.getElementById('timer-toggle-btn');
+      if (b) b.textContent = 'Start';
+    }
+    window.toggleTimer = function() { timerOn ? stopTimer() : startTimer(); };
+
+    window.setModalChartMetric = function(m) {
+      modalChartMetric = m;
+      ['weight', '1rm', 'volume'].forEach(k => {
+        document.getElementById(`mchart-${k}`).className = k === m
+          ? 'px-2 py-0.5 rounded bg-cyanBrand text-obsidian font-bold'
+          : 'px-2 py-0.5 rounded bg-white/[0.06] text-slate-400 font-bold';
+      });
+      renderModalExChart();
+    };
+
+    function renderModalExChart() {
+      if (!activeModalEx) return;
+      const ctx = document.getElementById('exm-chart');
+      if (charts.modalEx) charts.modalEx.destroy();
+      const logs = (P().workoutLogs || {})[activeModalEx.id] || [];
+      const data = logs.map(l => modalChartMetric === 'weight' ? l.topWeight : modalChartMetric === '1rm' ? l.est1RM : l.volume);
+      charts.modalEx = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: logs.length ? logs.map(l => l.date.slice(5)) : ['No Logs'],
+          datasets: [{
+            label: modalChartMetric.toUpperCase(),
+            data: logs.length ? data : [0],
+            borderColor: '#22D3EE',
+            backgroundColor: 'rgba(34,211,238,0.14)',
+            fill: true,
+            tension: 0.35
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: '#64748B', font: { size: 9 } }, grid: { color: 'rgba(255,255,255,0.05)' } },
+            y: { ticks: { color: '#64748B', font: { size: 9 } }, grid: { color: 'rgba(255,255,255,0.05)' } }
+          }
+        }
+      });
+    }
+
+    // ---------- RENDER TAB 4: FUEL & GEMINI SYNC ----------
+    window.switchFuelSubtab = function(sub) {
+      ['meals', 'shop', 'sync'].forEach(k => {
+        document.getElementById(`fuel-${k}-view`).classList.toggle('hidden', k !== sub);
+        document.getElementById(`fuel-btn-${k}`).className = k === sub
+          ? 'py-2 rounded-xl text-xs font-extrabold transition bg-amberBrand text-obsidian'
+          : 'py-2 rounded-xl text-xs font-extrabold transition text-slate-400 hover:text-white';
+      });
+    };
+
+    function getMacroTotalsForDate(dateStr) {
+      const prof = P();
+      const dc = ensureDayChecks(dateStr);
+      const fd = (prof.familyDinners || {})[dateStr];
+      let kcal = 0, p = 0, c = 0, f = 0;
+      prof.meals.forEach(m => {
+        if (dc.meals[m.id]) {
+          if (m.isFamilyDinner && fd) { kcal += fd.kcal; p += fd.p; c += fd.c; f += fd.f; }
+          else { kcal += m.kcal; p += m.p; c += m.c; f += m.f; }
+        }
+      });
+      return { kcal, p, c, f };
+    }
+
+    function renderFuelTab() {
+      const prof = P();
+      const todayStr = getLocalDateStr(0);
+      const dc = ensureDayChecks(todayStr);
+      const fd = (prof.familyDinners || {})[todayStr];
+
+      // Meals View
+      document.getElementById('fuel-meals-view').innerHTML = `
+        <div class="glass-card rounded-2xl p-3.5 border-amberBrand/30">
+          <p class="text-[10px] font-extrabold uppercase tracking-wider text-amberBrand">🏷️ Weekly Specials Banner</p>
+          <p class="text-xs text-slate-200 mt-1 leading-relaxed">${prof.shoppingList.specialsBanner}</p>
+        </div>
+        ${prof.meals.map(m => {
+          const checked = !!dc.meals[m.id];
+          const title = (m.isFamilyDinner && fd) ? fd.name : m.name;
+          const kcal = (m.isFamilyDinner && fd) ? fd.kcal : m.kcal;
+          const pro = (m.isFamilyDinner && fd) ? fd.p : m.p;
+          const carb = (m.isFamilyDinner && fd) ? fd.c : m.c;
+          const fat = (m.isFamilyDinner && fd) ? fd.f : m.f;
+          return `
+            <div class="glass-card rounded-2xl p-3.5 space-y-2 ${checked ? 'border-limeBrand/40' : ''}">
+              <div class="flex items-start justify-between gap-2">
+                <label class="flex items-start gap-2.5 flex-1 cursor-pointer">
+                  <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleSubCheck('${todayStr}','meals','${m.id}')" class="mt-1 w-4 h-4 accent-amberBrand rounded">
+                  <div>
+                    <span class="text-[10px] font-bold uppercase text-amberBrand">${m.tag || 'Meal'}</span>
+                    <h4 class="text-xs font-extrabold text-white ${checked ? 'line-through text-slate-500' : ''}">${title}</h4>
+                    <p class="text-[11px] text-slate-400 tabular mt-0.5"><strong class="text-limeBrand">${kcal} kcal</strong> · ${pro}P / ${carb}C / ${fat}F</p>
+                  </div>
+                </label>
+                ${m.isFamilyDinner ? `<button onclick="openFamilyDinnerModal('${todayStr}')" class="px-2.5 py-1 rounded-lg bg-amberBrand/15 text-amberBrand text-[10px] font-extrabold">Edit</button>` : ''}
+              </div>
+              <details class="bg-obsidian/70 rounded-xl px-3 py-2 text-xs text-slate-300 border border-white/[0.06]">
+                <summary class="font-semibold text-slate-400 cursor-pointer">Recipe &amp; Prep</summary>
+                <p class="mt-1.5 leading-relaxed">${m.recipe}</p>
+              </details>
+            </div>
+          `;
+        }).join('')}
+      `;
+
+      // Shopping List View
+      const sl = prof.shoppingList;
+      document.getElementById('fuel-shop-view').innerHTML = `
+        <button onclick="copyListForDad()" class="w-full py-3 rounded-xl bg-gradient-to-r from-amberBrand to-limeBrand text-obsidian font-display font-black text-xs shadow-lg active:scale-95 transition">
+          📋 Copy Shopping List for Dad
+        </button>
+        <div class="glass-card rounded-2xl p-4 space-y-2">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-limeBrand">ALDI Australia (Bulk Value)</h3>
+          ${sl.aldi.map(i => `
+            <label class="flex items-center gap-2.5 bg-obsidian/70 rounded-xl px-3 py-2 cursor-pointer border border-white/[0.05]">
+              <input type="checkbox" ${i.checked ? 'checked' : ''} onchange="toggleShop('aldi','${i.id}')" class="w-4 h-4 accent-limeBrand rounded">
+              <span class="text-xs ${i.checked ? 'line-through text-slate-500' : 'text-slate-200'}">${i.item}</span>
+            </label>
+          `).join('')}
+        </div>
+        <div class="glass-card rounded-2xl p-4 space-y-2">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-cyanBrand">Foodland SA (Local &amp; Fresh)</h3>
+          ${sl.foodland.map(i => `
+            <label class="flex items-center gap-2.5 bg-obsidian/70 rounded-xl px-3 py-2 cursor-pointer border border-white/[0.05]">
+              <input type="checkbox" ${i.checked ? 'checked' : ''} onchange="toggleShop('foodland','${i.id}')" class="w-4 h-4 accent-cyanBrand rounded">
+              <span class="text-xs ${i.checked ? 'line-through text-slate-500' : 'text-slate-200'}">${i.item}</span>
+            </label>
+          `).join('')}
+        </div>
+        <div class="glass-card rounded-2xl p-3.5 flex gap-2">
+          <select id="add-shop-store" class="bg-obsidian border border-white/[0.1] rounded-xl px-2 py-2 text-xs font-bold text-white">
+            <option value="aldi">ALDI</option>
+            <option value="foodland">Foodland</option>
+          </select>
+          <input type="text" id="add-shop-input" placeholder="Add item..." class="flex-1 bg-obsidian border border-white/[0.1] rounded-xl px-3 py-2 text-xs text-white">
+          <button onclick="addShopItem()" class="px-3 py-2 rounded-xl bg-limeBrand text-obsidian font-extrabold text-xs">Add</button>
+        </div>
+      `;
+
+      // Gemini Sync View
+      document.getElementById('fuel-sync-view').innerHTML = `
+        <div class="glass-card rounded-2xl p-4 space-y-3">
+          <h3 class="font-display text-sm font-black text-white">✨ Gemini Live Sync</h3>
+          <p class="text-xs text-slate-400">Use Gemini to fetch this week's Adelaide ALDI &amp; Foodland specials or adjust your coaching plan, then paste the JSON below.</p>
+          <button onclick="copyWeeklySpecialsPrompt()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-cyanBrand to-limeBrand text-obsidian font-extrabold text-xs active:scale-95 transition">
+            📋 Copy Weekly ALDI/Foodland Prompt
+          </button>
+          <button onclick="copyCoachingSnapshot()" class="w-full py-2.5 rounded-xl bg-white/[0.07] border border-white/[0.1] text-white font-bold text-xs active:scale-95 transition">
+            📊 Copy Progress &amp; Coaching Snapshot
+          </button>
+        </div>
+        <div class="glass-card rounded-2xl p-4 space-y-2.5">
+          <label class="text-xs font-extrabold text-white">Paste Gemini JSON Update</label>
+          <textarea id="sync-json-box" rows="6" placeholder='{"specialsBanner":"...","macroTargets":{...},"meals":[...],"shoppingList":{...}}' class="w-full bg-obsidian border border-white/[0.1] rounded-xl p-3 text-[11px] font-mono text-slate-200 focus:outline-none focus:border-cyanBrand"></textarea>
+          <button onclick="applyGeminiUpdate()" class="w-full py-2.5 rounded-xl bg-limeBrand text-obsidian font-extrabold text-xs active:scale-95 transition">
+            Apply Gemini Update
+          </button>
+        </div>
+      `;
+    }
+
+    window.toggleShop = function(store, id) {
+      const item = P().shoppingList[store].find(i => i.id === id);
+      if (item) { item.checked = !item.checked; saveStore(); renderFuelTab(); }
+    };
+    window.addShopItem = function() {
+      const store = document.getElementById('add-shop-store').value;
+      const val = document.getElementById('add-shop-input').value.trim();
+      if (!val) return;
+      P().shoppingList[store].push({ id: 's_' + Date.now(), item: val, checked: false });
+      saveStore();
+      renderFuelTab();
+      showToast('Added to list');
+    };
+    window.copyListForDad = function() {
+      const sl = P().shoppingList;
+      const a = sl.aldi.filter(i => !i.checked).map(i => `• ${i.item}`).join('\n');
+      const f = sl.foodland.filter(i => !i.checked).map(i => `• ${i.item}`).join('\n');
+      copyText(`Weekly Grocery List (${P().name}):\n\nALDI:\n${a || '• Done'}\n\nFOODLAND SA:\n${f || '• Done'}`, 'Shopping list copied for Dad!');
+    };
+    window.copyWeeklySpecialsPrompt = function() {
+      const prof = P();
+      const prompt = `Search this week's ALDI Australia and Foodland SA (Adelaide) specials. Build me a ${prof.macroTargets.kcal} kcal/day (${prof.macroTargets.p}g protein) meal plan for ${prof.goal}.
+STRICT RULES:
+- Exclusions: ${prof.exclusions || 'None'}.
+- Include 1 fast morning shake, 1 fridge/microwave batch-cook work meal, 1 make-ahead high-protein fridge/freezer snack, 1 flexible Family Dinner slot ("m4", isFamilyDinner: true), and 1 evening top-up.
+- Return ONLY a valid JSON block matching:
+{"specialsBanner":"...","macroTargets":{"kcal":${prof.macroTargets.kcal},"p":${prof.macroTargets.p},"c":${prof.macroTargets.c},"f":${prof.macroTargets.f}},"meals":[{"id":"m1","name":"...","tag":"...","kcal":900,"p":50,"c":110,"f":26,"recipe":"..."}],"shoppingList":{"aldi":[{"id":"a1","item":"...","checked":false}],"foodland":[{"id":"f1","item":"...","checked":false}]}}`;
+      copyText(prompt, 'Weekly ALDI/Foodland prompt copied!');
+    };
+    window.copyCoachingSnapshot = function() {
+      const prof = P();
+      const sortedW = [...(prof.weights || [])].sort((a, b) => a.date.localeCompare(b.date));
+      const latestW = sortedW.length ? sortedW[sortedW.length - 1].weight : prof.startWeight;
+      const avgSh = prof.shoulderRatings?.length ? (prof.shoulderRatings.reduce((a, b) => a + b, 0) / prof.shoulderRatings.length).toFixed(1) : 'N/A';
+      const txt = `PROJECT 100 Coaching Snapshot (${prof.name}):\n- Weight: ${latestW} kg -> Target: ${prof.targetWeight} kg (${prof.targetDate})\n- Smoke-Free Streak: ${getSmokeFreeStreak()} days\n- Avg Shoulder Comfort: ${avgSh}/5\n- Current Streak: ${prof.streak} days | XP: ${prof.xp}\nSuggest any calorie, training, or shoulder progression adjustments.`;
+      copyText(txt, 'Progress snapshot copied for Gemini!');
+    };
+    window.applyGeminiUpdate = function() {
+      const raw = document.getElementById('sync-json-box').value.trim();
+      if (!raw) return;
+      try {
+        const cleaned = raw.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```$/i, '').trim();
+        const data = JSON.parse(cleaned);
+        const prof = P();
+        if (data.macroTargets) prof.macroTargets = { ...prof.macroTargets, ...data.macroTargets };
+        if (Array.isArray(data.meals)) prof.meals = data.meals;
+        if (data.shoppingList) {
+          prof.shoppingList = {
+            specialsBanner: data.specialsBanner || data.shoppingList.specialsBanner || prof.shoppingList.specialsBanner,
+            aldi: data.shoppingList.aldi || prof.shoppingList.aldi,
+            foodland: data.shoppingList.foodland || prof.shoppingList.foodland
+          };
+        } else if (data.specialsBanner) {
+          prof.shoppingList.specialsBanner = data.specialsBanner;
+        }
+        saveStore();
+        renderAll();
+        showToast('✨ Updated from Gemini JSON!');
+      } catch {
+        showToast('Invalid JSON format');
+      }
+    };
+
+    // Family Dinner Modal
+    let activeDinnerDate = getLocalDateStr(0);
+    window.openFamilyDinnerModal = function(dateStr) {
+      activeDinnerDate = dateStr || getLocalDateStr(0);
+      document.getElementById('family-dinner-modal').classList.remove('hidden');
+    };
+    window.closeFamilyDinnerModal = function() { document.getElementById('family-dinner-modal').classList.add('hidden'); };
+    window.setDinnerPreset = function(n, k, p, c, f) {
+      document.getElementById('fd-name').value = n;
+      document.getElementById('fd-kcal').value = k;
+      document.getElementById('fd-p').value = p;
+      document.getElementById('fd-c').value = c;
+      document.getElementById('fd-f').value = f;
+    };
+    window.saveFamilyDinner = function() {
+      const prof = P();
+      if (!prof.familyDinners) prof.familyDinners = {};
+      prof.familyDinners[activeDinnerDate] = {
+        name: document.getElementById('fd-name').value.trim() || 'Family Dinner',
+        kcal: parseInt(document.getElementById('fd-kcal').value) || 850,
+        p: parseInt(document.getElementById('fd-p').value) || 44,
+        c: parseInt(document.getElementById('fd-c').value) || 96,
+        f: parseInt(document.getElementById('fd-f').value) || 32
+      };
+      ensureDayChecks(activeDinnerDate).meals['m4'] = true;
+      saveStore();
+      closeFamilyDinnerModal();
+      renderAll();
+      showToast('Family dinner saved!');
+    };
+
+    // ---------- RENDER TAB 5: PROGRESS, HEATMAP & HABITS ----------
+    function getSmokeFreeStreak() {
+      const h = P().habits || {};
+      let s = 0;
+      for (let i = 0; i < 60; i++) {
+        const d = getLocalDateStr(-i);
+        if (!h[d] || h[d].weedStatus === 'free') s++;
+        else break;
+      }
+      return s;
+    }
+
+    function renderProgressTab() {
+      const prof = P();
+      document.getElementById('prog-weight-title').textContent = `${prof.startWeight.toFixed(1)} kg → ${prof.targetWeight.toFixed(1)} kg`;
+      document.getElementById('prog-smoke-streak').textContent = `${getSmokeFreeStreak()} Days`;
+
+      const sh = prof.shoulderRatings || [];
+      const avgSh = sh.length ? (sh.reduce((a, b) => a + b, 0) / sh.length).toFixed(1) : '—';
+      document.getElementById('prog-shoulder-avg').textContent = `${avgSh} / 5.0`;
+
+      // Populate Exercise Select
+      const sel = document.getElementById('prog-ex-select');
+      const curVal = sel.value;
+      const allEx = [];
+      Object.values(WORKOUT_DB).forEach(w => {
+        [...w.gym, ...w.home].forEach(ex => { if (!allEx.some(e => e.id === ex.id)) allEx.push(ex); });
+      });
+      sel.innerHTML = allEx.map(e => `<option value="${e.id}">${e.name}</option>`).join('');
+      if (curVal && allEx.some(e => e.id === curVal)) sel.value = curVal;
+
+      // 28-Day Heatmap
+      let heatHtml = '', perfects = 0;
+      for (let i = 27; i >= 0; i--) {
+        const d = getLocalDateStr(-i);
+        const m = getDayCompletionMetrics(d);
+        if (m.overall === 100) perfects++;
+        const bg = m.overall === 100 ? 'bg-limeBrand'
+          : m.overall >= 60 ? 'bg-lime-500/60'
+          : m.overall > 0 ? 'bg-lime-500/30'
+          : 'bg-white/[0.06]';
+        heatHtml += `<div title="${d}: ${m.overall}%" class="aspect-square rounded-md ${bg}"></div>`;
+      }
+      document.getElementById('consistency-heatmap').innerHTML = heatHtml;
+      document.getElementById('heatmap-perfect-count').textContent = `${perfects} Perfect Days`;
+
+      // Habit buttons highlight
+      const todayH = (prof.habits || {})[getLocalDateStr(0)] || { weedStatus: 'free', drinks: 0, weedNote: '' };
+      ['free', 'light', 'mod'].forEach(st => {
+        const b = document.getElementById(`wbtn-${st}`);
+        if (b) b.className = todayH.weedStatus === st
+          ? 'py-2 rounded-xl text-xs font-extrabold border bg-limeBrand/20 border-limeBrand text-limeBrand'
+          : 'py-2 rounded-xl text-xs font-extrabold border bg-surface border-white/[0.1] text-slate-400';
+      });
+      [0, 2, 4, 6].forEach(d => {
+        const b = document.getElementById(`dbtn-${d}`);
+        if (b) b.className = (todayH.drinks || 0) === d
+          ? 'py-1.5 rounded-lg text-xs font-bold border bg-cyanBrand/20 border-cyanBrand text-cyanBrand'
+          : 'py-1.5 rounded-lg text-xs font-bold border bg-surface border-white/[0.1] text-slate-400';
+      });
+      document.getElementById('prog-weed-note').value = todayH.weedNote || '';
+
+      if (currentTab === 'progress') {
+        renderProgressBodyweightChart();
+        renderProgressExerciseChart();
+        renderWeedChart();
+      }
+    }
+
+    function renderProgressBodyweightChart() {
+      const ctx = document.getElementById('prog-bw-chart');
+      if (!ctx) return;
+      if (charts.bw) charts.bw.destroy();
+      const prof = P();
+      const sorted = [...(prof.weights || [])].sort((a, b) => a.date.localeCompare(b.date));
+      charts.bw = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: sorted.map(w => w.date.slice(5)),
+          datasets: [
+            { label: 'Weight (kg)', data: sorted.map(w => w.weight), borderColor: '#A3E635', backgroundColor: 'rgba(163,230,53,0.14)', fill: true, tension: 0.35, pointRadius: 4 },
+            { label: 'Target', data: sorted.map(() => prof.targetWeight), borderColor: '#22D3EE', borderDash: [6, 6], pointRadius: 0 }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: '#94A3B8', font: { size: 10 } } } },
+          scales: {
+            x: { ticks: { color: '#64748B', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.05)' } },
+            y: { ticks: { color: '#64748B', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.05)' } }
+          }
+        }
+      });
+    }
+
+    window.setProgMetric = function(m) {
+      progExMetric = m;
+      ['weight', '1rm', 'volume'].forEach(k => {
+        document.getElementById(`pmetric-${k}`).className = k === m
+          ? 'py-1.5 rounded-lg text-[11px] font-bold bg-cyanBrand text-obsidian'
+          : 'py-1.5 rounded-lg text-[11px] font-bold text-slate-400';
+      });
+      renderProgressExerciseChart();
+    };
+
+    window.renderProgressExerciseChart = function() {
+      const ctx = document.getElementById('prog-ex-chart');
+      if (!ctx) return;
+      if (charts.progEx) charts.progEx.destroy();
+      const exId = document.getElementById('prog-ex-select').value;
+      const logs = (P().workoutLogs || {})[exId] || [];
+      const data = logs.map(l => progExMetric === 'weight' ? l.topWeight : progExMetric === '1rm' ? l.est1RM : l.volume);
+      charts.progEx = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: logs.length ? logs.map(l => l.date.slice(5)) : ['No Logs'],
+          datasets: [{ label: progExMetric.toUpperCase(), data: logs.length ? data : [0], borderColor: '#22D3EE', backgroundColor: 'rgba(34,211,238,0.14)', fill: true, tension: 0.35 }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: '#64748B', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.05)' } },
+            y: { ticks: { color: '#64748B', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.05)' } }
+          }
+        }
+      });
+    };
+
+    function renderWeedChart() {
+      const ctx = document.getElementById('prog-weed-chart');
+      if (!ctx) return;
+      if (charts.weed) charts.weed.destroy();
+      const h = P().habits || {};
+      const labels = [], data = [];
+      for (let i = 13; i >= 0; i--) {
+        const d = getLocalDateStr(-i);
+        labels.push(d.slice(5));
+        data.push(h[d] ? (h[d].weedQty || 0) : 0);
+      }
+      charts.weed = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{ data, backgroundColor: data.map(v => v === 0 ? 'rgba(163,230,53,0.6)' : 'rgba(245,158,11,0.75)'), borderRadius: 5 }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: '#64748B', font: { size: 9 } }, grid: { display: false } },
+            y: { beginAtZero: true, ticks: { color: '#64748B', font: { size: 9 } }, grid: { color: 'rgba(255,255,255,0.05)' } }
+          }
+        }
+      });
+    }
+
+    window.logTodayWeed = function(status, qty) {
+      const d = getLocalDateStr(0);
+      if (!P().habits) P().habits = {};
+      P().habits[d] = { ...(P().habits[d] || { drinks: 0 }), weedStatus: status, weedQty: qty };
+      ensureDayChecks(d).habits.weed = true;
+      saveStore();
+      renderAll();
+      showToast(status === 'free' ? '🌿 Smoke-Free Day Logged!' : 'Weed log updated');
+    };
+    window.saveWeedNote = function() {
+      const d = getLocalDateStr(0);
+      if (!P().habits) P().habits = {};
+      P().habits[d] = { ...(P().habits[d] || { weedStatus: 'free', weedQty: 0, drinks: 0 }), weedNote: document.getElementById('prog-weed-note').value.trim() };
+      saveStore();
+      showToast('Note saved');
+    };
+    window.logTodayDrinks = function(cnt) {
+      const d = getLocalDateStr(0);
+      if (!P().habits) P().habits = {};
+      P().habits[d] = { ...(P().habits[d] || { weedStatus: 'free', weedQty: 0 }), drinks: cnt };
+      ensureDayChecks(d).habits.drinks = true;
+      saveStore();
+      renderAll();
+      showToast(`Logged ${cnt} drinks`);
+    };
+
+    // Quick Weight Modal
+    function upsertWeight(dateStr, w) {
+      const prof = P();
+      if (!prof.weights) prof.weights = [];
+      const idx = prof.weights.findIndex(x => x.date === dateStr);
+      if (idx > -1) prof.weights[idx].weight = w; else prof.weights.push({ date: dateStr, weight: w });
+      prof.weights.sort((a, b) => a.date.localeCompare(b.date));
+    }
+    window.openQuickWeightModal = function() { document.getElementById('weight-modal').classList.remove('hidden'); };
+    window.closeQuickWeightModal = function() { document.getElementById('weight-modal').classList.add('hidden'); };
+    window.submitQuickWeight = function() {
+      const v = parseFloat(document.getElementById('qw-input').value);
+      if (isNaN(v) || v < 35 || v > 220) { showToast('Enter valid kg'); return; }
+      upsertWeight(getLocalDateStr(0), v);
+      ensureDayChecks(getLocalDateStr(0)).weighInDone = true;
+      addXP(15);
+      saveStore();
+      document.getElementById('qw-input').value = '';
+      closeQuickWeightModal();
+      renderAll();
+      showToast(`Saved ${v.toFixed(1)} kg (+15 XP)`);
+    };
+
+    // ---------- MULTI-PROFILE DRAWER ----------
+    window.openProfilesModal = function() {
+      renderProfilesList();
+      document.getElementById('profiles-modal').classList.remove('hidden');
+    };
+    window.closeProfilesModal = function() {
+      document.getElementById('profiles-modal').classList.add('hidden');
+    };
+    window.toggleCreateProfileForm = function() {
+      document.getElementById('create-profile-form').classList.toggle('hidden');
+    };
+
+    function renderProfilesList() {
+      const list = document.getElementById('profiles-list');
+      const all = Object.values(appStore.profiles);
+      list.innerHTML = all.map(pr => {
+        const isActive = pr.id === appStore.activeProfileId;
+        const rk = getRankInfo(pr.xp || 0);
+        return `
+          <div class="flex items-center justify-between p-3 rounded-2xl border transition ${isActive ? 'bg-cyan-500/15 border-cyanBrand' : 'bg-obsidian border-white/[0.08]'}">
+            <div onclick="switchProfile('${pr.id}')" class="flex items-center gap-3 flex-1 cursor-pointer">
+              <span class="w-10 h-10 rounded-full bg-white/[0.08] flex items-center justify-center text-lg">${pr.emoji}</span>
+              <div>
+                <p class="text-sm font-extrabold text-white">${pr.name} ${isActive ? '<span class="text-[10px] text-limeBrand ml-1">● Active</span>' : ''}</p>
+                <p class="text-[11px] text-slate-400">${pr.goal} · ${pr.startWeight}→${pr.targetWeight}kg · Lv.${rk.lv}</p>
+              </div>
+            </div>
+            ${all.length > 1 ? `<button onclick="deleteProfile('${pr.id}')" class="p-2 text-xs text-rose-400 hover:bg-rose-500/15 rounded-lg">🗑</button>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.switchProfile = function(id) {
+      appStore.activeProfileId = id;
+      saveStore();
+      closeProfilesModal();
+      renderAll();
+      showToast(`Switched to ${P().name}`);
+    };
+
+    window.deleteProfile = function(id) {
+      const keys = Object.keys(appStore.profiles);
+      if (keys.length <= 1) return;
+      delete appStore.profiles[id];
+      if (appStore.activeProfileId === id) appStore.activeProfileId = Object.keys(appStore.profiles)[0];
+      saveStore();
+      renderProfilesList();
+      renderAll();
+      showToast('Profile deleted');
+    };
+
+    window.createNewProfile = function() {
+      const name = document.getElementById('np-name').value.trim();
+      if (!name) { showToast('Enter a profile name'); return; }
+      const id = 'p_' + Date.now();
+      const startW = parseFloat(document.getElementById('np-startw').value) || 80;
+      const targetW = parseFloat(document.getElementById('np-targetw').value) || 85;
+      const kcal = parseInt(document.getElementById('np-kcal').value) || 3000;
+      const pro = parseInt(document.getElementById('np-pro').value) || 180;
+
+      appStore.profiles[id] = {
+        id,
+        name,
+        emoji: document.getElementById('np-emoji').value,
+        goal: document.getElementById('np-goal').value,
+        startWeight: startW,
+        targetWeight: targetW,
+        targetDate: 'Next Year',
+        splitKey: document.getElementById('np-split').value,
+        exclusions: document.getElementById('np-exclusions').value.trim() || 'None',
+        macroTargets: { kcal, p: pro, c: Math.round((kcal * 0.45) / 4), f: Math.round((kcal * 0.25) / 9) },
+        xp: 0,
+        streak: 0,
+        freezeAvailable: true,
+        homeMode: false,
+        unavailableDates: [],
+        weights: [{ date: getLocalDateStr(0), weight: startW }],
+        shoulderRatings: [],
+        workoutLogs: {},
+        meals: JSON.parse(JSON.stringify(AIDAN_MEALS)),
+        shoppingList: JSON.parse(JSON.stringify(AIDAN_SHOPPING)),
+        dailyChecks: {},
+        familyDinners: {},
+        habits: {}
+      };
+      appStore.activeProfileId = id;
+      saveStore();
+      document.getElementById('create-profile-form').classList.add('hidden');
+      closeProfilesModal();
+      renderAll();
+      showToast(`Created & switched to ${name}!`);
+    };
+
+    // ---------- BOOT ----------
+    renderAll();
+    initSilentFirebase();
+  </script>
+</body>
+</html>
